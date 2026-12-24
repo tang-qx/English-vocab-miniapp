@@ -114,7 +114,7 @@
 | `main` | `614d5b4` | docs: update state.md with Wave 4 rename/theme records |
 | `main` | `c62e3fb` | feat: unify copy to 词落屿, dual-theme glass UI, cover asset and flip card（Wave 5） |
 | `main` | `3bf1438` | docs: update state.md with Wave 5 dual-theme records |
-| `main` | `feat: refactor home to reference layout, polish dual-theme glass, unify iceberg copy`（Wave 6） | 按图2/图3 重构首页与精修双主题 + 冰山文案 + 封面覆盖 + 文档同步 |
+| `main` | `51315ac` | feat: refactor home to reference layout, polish dual-theme glass, unify iceberg copy（Wave 6） |
 
 ## 6. Worktree 记录
 
