@@ -1,5 +1,5 @@
 <template>
-  <view class="page study-page">
+  <view class="page study-page" :class="themeClass">
     <empty-state
       v-if="!ready"
       title="会话已失效"
@@ -11,8 +11,8 @@
     <template v-else>
       <view class="study-page__top">
         <view class="study-page__meta">
-          <text class="study-page__progress-text">{{ currentIndex + 1 }} / {{ queue.length }}</text>
-          <text class="study-page__timer">{{ formatDurationSeconds(elapsedMs) }}</text>
+          <text class="study-page__progress-text">{{ currentIndex + 1 }} / {{ queue.length }} · 用时 {{ formatDurationSeconds(elapsedMs) }}</text>
+          <theme-toggle />
         </view>
         <view class="progress-track">
           <view class="progress-fill" :style="{ width: progressPercent + '%' }"></view>
@@ -25,6 +25,7 @@
         :word="currentItem.word"
         :mode="currentItem.mode"
         :show-meaning="showMeaning"
+        @flip="showMeaning = !showMeaning"
       />
 
       <view class="study-page__actions">
@@ -58,10 +59,14 @@ import { computed, ref } from 'vue'
 import { onHide, onLoad, onShow, onUnload } from '@dcloudio/uni-app'
 import WordCard from '../../components/WordCard.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import ThemeToggle from '../../components/ThemeToggle.vue'
 import { settleSession } from '../../engine/session.js'
 import * as repository from '../../storage/repository.js'
 import { formatDurationSeconds, localNowIso } from '../../utils/format.js'
 import { clearPendingSession, getPendingSession, setResultSummary } from '../../utils/sessionBus.js'
+import { useTheme } from '../../utils/theme.js'
+
+const { themeClass } = useTheme()
 
 const ready = ref(false)
 const queue = ref([])
@@ -227,6 +232,7 @@ function goHome() {
   height: 100%;
   border-radius: var(--radius-pill);
   background: var(--accent);
+  box-shadow: var(--glow);
   transition: width var(--motion-normal) ease;
 }
 

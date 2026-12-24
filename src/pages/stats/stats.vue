@@ -1,8 +1,11 @@
 <template>
-  <view class="page stats-page">
+  <view class="page stats-page" :class="themeClass">
     <view class="stats-page__title">
-      <text class="page-title">学习统计</text>
-      <text class="page-subtitle">每一天的积累都看得见</text>
+      <view class="stats-page__heading">
+        <text class="page-title">学习统计</text>
+        <text class="page-subtitle">每一天的积累都看得见</text>
+      </view>
+      <theme-toggle />
     </view>
 
     <view class="panel">
@@ -40,8 +43,12 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import StatBarChart from '../../components/StatBarChart.vue'
 import Heatmap from '../../components/Heatmap.vue'
+import ThemeToggle from '../../components/ThemeToggle.vue'
 import * as repository from '../../storage/repository.js'
 import { formatDuration, localToday } from '../../utils/format.js'
+import { useTheme } from '../../utils/theme.js'
+
+const { themeClass } = useTheme()
 
 const today = localToday()
 const summaries7 = ref([])
@@ -74,10 +81,17 @@ onShow(refresh)
 
 .stats-page__title {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+  margin-bottom: 6px;
+}
+
+.stats-page__heading {
+  display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 8px;
-  margin-bottom: 6px;
 }
 
 .page-title {
@@ -95,7 +109,7 @@ onShow(refresh)
 .panel {
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
   padding: var(--space-card);
   display: flex;

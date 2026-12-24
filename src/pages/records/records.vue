@@ -1,8 +1,11 @@
 <template>
-  <view class="page records-page">
+  <view class="page records-page" :class="themeClass">
     <view class="records-page__title">
-      <text class="page-title">学习记录</text>
-      <text class="page-subtitle">按天回看每一次学习</text>
+      <view class="records-page__heading">
+        <text class="page-title">学习记录</text>
+        <text class="page-subtitle">按天回看每一次学习</text>
+      </view>
+      <theme-toggle />
     </view>
 
     <scroll-view class="day-picker" scroll-x :show-scrollbar="false">
@@ -51,8 +54,12 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import ResultBadge from '../../components/ResultBadge.vue'
 import EmptyState from '../../components/EmptyState.vue'
+import ThemeToggle from '../../components/ThemeToggle.vue'
 import * as repository from '../../storage/repository.js'
 import { addDays, formatDayLabel, formatDurationSeconds, formatTime, localToday, relativeDayLabel } from '../../utils/format.js'
+import { useTheme } from '../../utils/theme.js'
+
+const { themeClass } = useTheme()
 
 const today = localToday()
 const selectedDay = ref(today)
@@ -95,9 +102,16 @@ function goStudy() {
 
 .records-page__title {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.records-page__heading {
+  display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 8px;
 }
 
 .page-title {
@@ -129,7 +143,7 @@ function goStudy() {
   padding: 8px 10px;
   margin: 0;
   background: var(--bg-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   border-radius: var(--radius-btn);
   display: flex;
   flex-direction: column;
@@ -186,7 +200,7 @@ function goStudy() {
 .record-item {
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
   padding: 18px var(--space-card);
   display: flex;

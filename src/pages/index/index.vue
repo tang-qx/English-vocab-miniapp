@@ -1,6 +1,12 @@
 <template>
-  <view class="page index-page">
-    <!-- 圆形冰蓝水面/星光封面：coverImage 留空时使用内置 CSS 水面星光；填入图片路径即可替换 -->
+  <view class="page index-page" :class="themeClass">
+    <!-- 顶部导航：右上角主题切换 -->
+    <view class="top-bar">
+      <text class="top-bar__brand">词落屿</text>
+      <theme-toggle />
+    </view>
+
+    <!-- 圆形冰山封面（图1素材）+ 品牌标题与氛围句 -->
     <view class="hero anim-float-up">
       <view class="hero__cover">
         <image
@@ -21,7 +27,9 @@
       </view>
 
       <text class="hero__title">词落屿</text>
-      <text class="hero__tagline">Words under the surface</text>
+      <text class="hero__en">Words on the Isle</text>
+      <text class="hero__motto">Words beneath the surface.</text>
+      <text class="hero__motto-cn">每一个单词，都藏着一座小岛。</text>
 
       <view class="hero__streak">
         <text class="hero__streak-num">{{ streak }}</text>
@@ -46,11 +54,17 @@
     </view>
 
     <view class="index-page__section anim-float-up">
-      <text class="section-title">今日进度</text>
+      <text class="section-title">小岛进度</text>
       <view class="plan-card card-shadow">
         <text class="plan-card__line" v-if="hasPlan">今日计划：{{ planNewCount }} 个新词 · {{ planReviewCount }} 个复习词</text>
         <text class="plan-card__line" v-else>今天没有待学内容，明天再来吧</text>
         <text class="plan-card__note">先学新词，再复习到期旧词，答错的词明日重现</text>
+        <view class="isle-progress">
+          <view class="isle-progress__track">
+            <view class="isle-progress__fill" :style="{ width: islePercent + '%' }"></view>
+          </view>
+          <text class="isle-progress__label">已点亮 {{ masteredCount }} / {{ vocabTotal }} 座词岛</text>
+        </view>
       </view>
     </view>
 
@@ -69,20 +83,25 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import ThemeToggle from '../../components/ThemeToggle.vue'
 import vocab from '../../data/index.js'
 import { isDue, localToday } from '../../engine/srs.js'
 import { planSession } from '../../engine/session.js'
 import * as repository from '../../storage/repository.js'
 import { localNowIso, streakFromRecords } from '../../utils/format.js'
 import { setPendingSession } from '../../utils/sessionBus.js'
+import { useTheme } from '../../utils/theme.js'
 
-// 预留可替换封面图路径：填入如 '/static/cover.png' 即启用自定义封面，留空使用内置冰蓝水面星光
-const coverImage = ''
+const { themeClass } = useTheme()
+
+// 正式封面图素材（图1 圆形冰山 WORDS 封面），留空则回退内置 CSS 水面星光
+const coverImage = '/static/cover/words-isle.jpg'
 
 const progressMap = ref({})
 const records = ref([])
 const todayLearned = ref(0)
 const today = localToday()
+const vocabTotal = vocab.length
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
@@ -112,6 +131,10 @@ const masteredCount = computed(() => {
   return Object.values(progressMap.value).filter((p) => p && p.stage >= 5).length
 })
 
+const islePercent = computed(() => {
+  return vocabTotal ? Math.min(100, Math.round((masteredCount.value / vocabTotal) * 100)) : 0
+})
+
 function refresh() {
   progressMap.value = repository.getAllProgress() || {}
   records.value = repository.getAllRecords() || []
@@ -139,21 +162,35 @@ function startStudy() {
   gap: var(--space-section);
 }
 
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.top-bar__brand {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-hint);
+  letter-spacing: 2px;
+}
+
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 12px;
+  padding-top: 4px;
   text-align: center;
 }
 
 .hero__cover {
-  width: 176px;
-  height: 176px;
+  width: 188px;
+  height: 188px;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: var(--shadow-card);
-  border: 1px solid rgba(187, 221, 247, 0.7);
+  box-shadow: var(--shadow-card), var(--glow);
+  border: 1px solid var(--cover-ring);
 }
 
 .hero__cover-image {
@@ -167,7 +204,7 @@ function startStudy() {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 38%, #FFFFFF 0%, #E7F1FC 48%, #BBDDF7 100%);
+  background: radial-gradient(circle at 50% 38%, var(--bg-card-strong) 0%, var(--bg-tint) 52%, var(--accent-soft) 100%);
 }
 
 .hero__ripple {
@@ -175,7 +212,7 @@ function startStudy() {
   left: 50%;
   top: 50%;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--ripple-line);
   transform: translate(-50%, -50%);
 }
 
@@ -200,7 +237,8 @@ function startStudy() {
 .hero__star {
   position: absolute;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: var(--star-color);
+  box-shadow: var(--glow);
 }
 
 .hero__star--1 {
@@ -237,25 +275,42 @@ function startStudy() {
 
 .hero__title {
   margin-top: 20px;
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 500;
   color: var(--text-primary);
-  letter-spacing: 2px;
+  letter-spacing: 3px;
   line-height: 1.3;
 }
 
-.hero__tagline {
+.hero__en {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--accent-deep);
+  letter-spacing: 1.5px;
+}
+
+.hero__motto {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  letter-spacing: 0.4px;
+}
+
+.hero__motto-cn {
   margin-top: 4px;
   font-size: 12px;
   font-weight: 400;
-  color: var(--text-secondary);
+  color: var(--text-hint);
   letter-spacing: 0.5px;
 }
 
 .hero__streak {
-  margin-top: 14px;
+  margin-top: 16px;
   padding: 6px 16px;
   background: var(--bg-tint);
+  border: 0.5px solid var(--glass-border);
   border-radius: var(--radius-pill);
   display: flex;
   align-items: baseline;
@@ -285,7 +340,7 @@ function startStudy() {
   min-width: 0;
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   padding: 16px 12px;
   display: flex;
   flex-direction: column;
@@ -328,7 +383,7 @@ function startStudy() {
 .plan-card {
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   padding: var(--space-card);
   display: flex;
   flex-direction: column;
@@ -345,6 +400,35 @@ function startStudy() {
   font-size: 12px;
   font-weight: 400;
   color: var(--text-secondary);
+}
+
+.isle-progress {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.isle-progress__track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-tint);
+  overflow: hidden;
+}
+
+.isle-progress__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  box-shadow: var(--glow);
+  transition: width var(--motion-normal) ease;
+}
+
+.isle-progress__label {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-hint);
 }
 
 .index-page__footer {
@@ -377,8 +461,8 @@ function startStudy() {
 }
 
 .btn-primary--disabled {
-  background: var(--accent-soft);
-  color: var(--text-primary);
+  background: var(--bg-tint);
+  color: var(--text-hint);
   box-shadow: none;
 }
 </style>

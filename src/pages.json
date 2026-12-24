@@ -39,8 +39,8 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "backgroundColor": "#F4F8FC",
-    "navigationBarBackgroundColor": "#F4F8FC",
+    "backgroundColor": "#EEF5FC",
+    "navigationBarBackgroundColor": "#EEF5FC",
     "navigationBarTitleText": "词落屿",
     "navigationBarTextStyle": "black"
   },

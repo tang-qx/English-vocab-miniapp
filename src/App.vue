@@ -1,6 +1,10 @@
 <script>
+import { initTheme } from './utils/theme.js'
+
 export default {
-  onLaunch() {}
+  onLaunch() {
+    initTheme()
+  }
 }
 </script>
 

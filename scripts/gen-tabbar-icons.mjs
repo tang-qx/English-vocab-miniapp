@@ -9,8 +9,10 @@ const SS = 3 // 超采样倍数
 const OUT = path.resolve('src/static/tabbar')
 fs.mkdirSync(OUT, { recursive: true })
 
-const NORMAL = [147, 163, 184] // #93A3B8
-const ACTIVE = [127, 179, 232] // #7FB3E8
+const NORMAL = [147, 163, 184]       // #93A3B8 浅色态未选中
+const ACTIVE = [127, 179, 232]       // #7FB3E8 浅色态选中
+const DARK_NORMAL = [124, 148, 172]  // #7C94AC 深色态未选中
+const DARK_ACTIVE = [166, 205, 242]  // #A6CDF2 深色态选中
 
 function distSeg(px, py, x1, y1, x2, y2) {
   const vx = x2 - x1, vy = y2 - y1
@@ -129,5 +131,7 @@ function render(fn, color) {
 for (const [name, fn] of Object.entries(shapes)) {
   fs.writeFileSync(path.join(OUT, `${name}.png`), render(fn, NORMAL))
   fs.writeFileSync(path.join(OUT, `${name}-active.png`), render(fn, ACTIVE))
-  console.log('gen', name, 'normal + active')
+  fs.writeFileSync(path.join(OUT, `${name}-dark.png`), render(fn, DARK_NORMAL))
+  fs.writeFileSync(path.join(OUT, `${name}-dark-active.png`), render(fn, DARK_ACTIVE))
+  console.log('gen', name, 'normal + active + dark + dark-active')
 }

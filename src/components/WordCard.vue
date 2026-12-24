@@ -1,30 +1,51 @@
 <template>
-  <view class="word-card">
-    <view class="word-card__mode" v-if="mode">
-      <text class="word-card__mode-text">{{ mode === 'new' ? '新词' : '复习' }}</text>
-    </view>
-
-    <view class="word-card__body">
-      <text class="word-card__word">{{ word.word }}</text>
-      <text class="word-card__phonetic" v-if="word.phonetic">{{ word.phonetic }}</text>
-
-      <view class="word-card__reveal" v-if="showMeaning">
-        <view class="word-card__meaning">
-          <text class="word-card__meaning-text">{{ word.meaning }}</text>
+  <view
+    class="word-card"
+    :class="{ 'word-card--flipped': showMeaning }"
+    @click="onFlip"
+  >
+    <view class="word-card__flipper">
+      <!-- 正面：单词 + 音标 -->
+      <view class="word-card__face word-card__face--front">
+        <view class="word-card__mode" v-if="mode">
+          <text class="word-card__mode-text">{{ mode === 'new' ? '新词' : '复习' }}</text>
         </view>
-        <view class="word-card__example" v-if="word.example">
-          <text class="word-card__example-text">{{ word.example }}</text>
+        <view class="word-card__body">
+          <text class="word-card__word">{{ word.word }}</text>
+          <text class="word-card__phonetic" v-if="word.phonetic">{{ word.phonetic }}</text>
+          <text class="word-card__hint-text">轻触卡片，潜入词面之下</text>
         </view>
       </view>
-      <view class="word-card__hint" v-else>
-        <text class="word-card__hint-text">想一想，再点击下方「显示释义」</text>
+
+      <!-- 背面：释义 + 例句 + 词根/等级兼容字段 -->
+      <view class="word-card__face word-card__face--back">
+        <view class="word-card__mode" v-if="mode">
+          <text class="word-card__mode-text">{{ mode === 'new' ? '新词' : '复习' }}</text>
+        </view>
+        <view class="word-card__body word-card__body--back">
+          <text class="word-card__back-word">{{ word.word }}</text>
+          <view class="word-card__meaning">
+            <text class="word-card__meaning-text">{{ word.meaning }}</text>
+          </view>
+          <view class="word-card__example" v-if="word.example">
+            <text class="word-card__example-text">{{ word.example }}</text>
+          </view>
+          <view class="word-card__meta" v-if="extraInfo">
+            <text class="word-card__meta-text">{{ extraInfo }}</text>
+          </view>
+          <view class="word-card__level" v-if="levelLabel">
+            <text class="word-card__level-text">{{ levelLabel }}</text>
+          </view>
+        </view>
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   word: {
     type: Object,
     required: true
@@ -38,19 +59,71 @@ defineProps({
     default: ''
   }
 })
+
+const emit = defineEmits(['flip'])
+
+function onFlip() {
+  emit('flip')
+}
+
+// 兼容字段：词库暂无词根时不破坏数据结构，回退到助记 / 词源 / 等级
+const extraInfo = computed(() => {
+  const w = props.word || {}
+  return w.root || mnemonicOrEtymology(w) || ''
+})
+
+function mnemonicOrEtymology(w) {
+  return w.mnemonic || w.etymology || ''
+}
+
+const levelLabel = computed(() => {
+  const map = { cet4: 'CET-4 核心', gaokao: '高考词汇', core: '通用高频' }
+  const level = props.word?.level
+  return (level && map[level]) || (level ? String(level) : '') || '核心词汇'
+})
 </script>
 
 <style>
 .word-card {
+  flex: 1;
+  min-height: 340px;
+  perspective: 1200px;
+}
+
+.word-card__flipper {
+  position: relative;
+  width: 100%;
+  min-height: 340px;
+  transition: transform var(--motion-normal) cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.word-card--flipped .word-card__flipper {
+  transform: rotateY(180deg);
+}
+
+.word-card__face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
-  padding: 24px var(--space-card) 36px;
-  min-height: 320px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  padding: 24px var(--space-card) 32px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.word-card__face--back {
+  transform: rotateY(180deg);
 }
 
 .word-card__mode {
@@ -75,45 +148,46 @@ defineProps({
   justify-content: center;
 }
 
-@keyframes word-flip {
-  from {
-    opacity: 0;
-    transform: rotateX(35deg) translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: rotateX(0deg) translateY(0);
-  }
+.word-card__body--back {
+  justify-content: flex-start;
+  padding-top: 18px;
+  gap: 14px;
 }
 
 .word-card__word {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 500;
   color: var(--text-primary);
   line-height: 1.4;
   text-align: center;
   word-break: break-word;
-  animation: word-flip var(--motion-normal) ease-out both;
+  box-shadow: var(--glow);
 }
 
 .word-card__phonetic {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--text-secondary);
-  animation: word-flip var(--motion-normal) ease-out both;
 }
 
-.word-card__reveal {
-  width: 100%;
-  margin-top: 36px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: float-up var(--motion-fast) ease-out both;
+.word-card__hint-text {
+  margin-top: 56px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-hint);
+  letter-spacing: 0.4px;
+}
+
+.word-card__back-word {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
 }
 
 .word-card__meaning {
+  width: 100%;
   background: var(--bg-tint);
   border-radius: var(--radius-btn);
   padding: 14px 16px;
@@ -127,6 +201,7 @@ defineProps({
 }
 
 .word-card__example {
+  width: 100%;
   background: var(--bg-tint-soft);
   border-radius: var(--radius-btn);
   padding: 14px 16px;
@@ -139,13 +214,28 @@ defineProps({
   line-height: 1.6;
 }
 
-.word-card__hint {
-  margin-top: 48px;
+.word-card__meta {
+  width: 100%;
+  padding: 2px 4px;
 }
 
-.word-card__hint-text {
+.word-card__meta-text {
   font-size: 12px;
   font-weight: 400;
-  color: var(--text-hint);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.word-card__level {
+  align-self: flex-start;
+  background: var(--bg-tint-soft);
+  border-radius: var(--radius-pill);
+  padding: 4px 12px;
+}
+
+.word-card__level-text {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--accent-deep);
 }
 </style>

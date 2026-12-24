@@ -1,46 +1,105 @@
+/* ============================================================
+ * 词落屿 · 双主题设计令牌
+ *   浅色：通透玻璃风（淡蓝白水面 + 半透明白卡 + 轻雾蓝阴影）
+ *   深色：深夜冰湖（深灰蓝非纯黑 + 半透明深蓝卡 + 浅冰蓝柔光）
+ * 切换：html[data-theme="light"|"dark"]（H5）/ .theme-light|.theme-dark（小程序与页面根）
+ * 权威定义见本文件，ui-spec.md §1 与之一致。
+ * ============================================================ */
+
+/* ---------- 通用（与主题无关）---------- */
 :root {
-  /* 背景 · 冰蓝极简「冰面下的单词本」 */
-  --bg-page: #F4F8FC;        /* 淡蓝白页面底色 */
-  --bg-card: #FFFFFF;        /* 卡片纯白 */
-  --bg-tint: #E7F1FC;        /* 浅冰蓝强调底 */
-  --bg-tint-soft: #F0F6FD;   /* 更浅的柔和底 */
-
-  /* 强调色 */
-  --accent: #7FB3E8;         /* 雾蓝：主色、按钮、进度、正确态 */
-  --accent-deep: #6AA4DE;    /* 雾蓝加深：按钮悬停/按下态 */
-  --accent-cyan: #A6CDF2;    /* 浅雾蓝：辅助强调、图表次色 */
-  --accent-soft: #BBDDF7;    /* 点缀色（少量）：次级图形、未激活 */
-
-  /* 文字 */
-  --text-primary: #2C3E50;   /* 深海蓝灰，非纯黑 */
-  --text-secondary: #6B7C93; /* 次要文字 */
-  --text-hint: #93A3B8;      /* 提示/占位 */
-  --text-on-accent: #FFFFFF; /* 强调色上的文字 */
-
-  /* 语义 */
-  --success: #7FB3E8;        /* 答对 */
-  --danger: #D98C82;         /* 答错：低饱和柔珊瑚，不刺眼 */
-  --danger-bg: #FBEDEA;      /* 答错浅底 */
-  --border: #E1ECF7;         /* 细分割线 */
-
-  /* 卡片阴影（轻柔） */
-  --shadow-card: 0 8px 24px rgba(127, 179, 232, 0.15);
-
-  /* 圆角 */
-  --radius-card: 18px;
+  --radius-card: 20px;       /* 16–20px */
   --radius-btn: 14px;
   --radius-pill: 999px;
 
-  /* 留白 */
   --space-page: 20px;        /* 页面左右边距 */
   --space-card: 20px;        /* 卡片内边距 */
   --space-gap: 14px;         /* 卡片间距 */
   --space-section: 28px;     /* 区块间距 */
 
-  /* 动效时长（0.2–0.3s） */
-  --motion-fast: 0.25s;
+  --motion-fast: 0.25s;      /* 200–300ms */
   --motion-normal: 0.28s;
 
-  /* 字体 */
   --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+
+/* ---------- 浅色 · 通透玻璃风（首次访问默认）---------- */
+:root,
+page,
+.theme-light {
+  --bg-page: #EEF5FC;                       /* 淡蓝白水面 */
+  --bg-card: rgba(255, 255, 255, 0.72);     /* 半透明白玻璃 */
+  --bg-card-strong: rgba(255, 255, 255, 0.9);
+  --bg-tint: rgba(127, 179, 232, 0.15);     /* 浅雾蓝强调底 */
+  --bg-tint-soft: rgba(127, 179, 232, 0.08);/* 更浅柔和底 */
+  --glass-blur: blur(16px);
+  --glass-border: rgba(255, 255, 255, 0.75);
+
+  --accent: #7FB3E8;                        /* 雾蓝：主色、按钮、进度、正确态 */
+  --accent-deep: #5C98D6;                   /* 雾蓝加深：按下、强调数字 */
+  --accent-cyan: #A6CDF2;                   /* 浅雾蓝：辅助强调、图表次色 */
+  --accent-soft: #BBDDF7;                   /* 点缀色（少量） */
+
+  --text-primary: #2C3E50;                  /* 深海蓝灰，非纯黑 */
+  --text-secondary: #5E7288;                /* 次要文字 */
+  --text-hint: #8FA2B8;                     /* 提示/占位 */
+  --text-on-accent: #1A3045;                /* 雾蓝按钮上的深蓝灰字，对比清晰 */
+
+  --success: #6AA4DE;
+  --danger: #C97B70;                        /* 低饱和柔珊瑚，不刺眼 */
+  --danger-bg: rgba(201, 123, 112, 0.14);
+  --border: rgba(127, 179, 232, 0.24);      /* 细分割线 */
+
+  --shadow-card: 0 8px 28px rgba(127, 179, 232, 0.18); /* 柔和偏蓝，不厚重 */
+  --glow: none;                             /* 浅色不加柔光 */
+  --cover-ring: rgba(255, 255, 255, 0.85);
+  --ripple-line: rgba(255, 255, 255, 0.85);
+  --star-color: #FFFFFF;
+  --wave-color: #BBDDF7;
+  --nav-bg: #EEF5FC;
+  --nav-fg: #000000;
+  --tabbar-bg: #FFFFFF;
+  --tabbar-color: #93A3B8;
+  --tabbar-selected: #7FB3E8;
+  --tabbar-border: white;
+}
+
+/* ---------- 深色 · 深夜冰湖 ---------- */
+html[data-theme="dark"],
+.theme-dark {
+  --bg-page: #14202E;                       /* 深灰蓝，禁止纯黑 */
+  --bg-card: rgba(30, 46, 66, 0.72);        /* 半透明深蓝玻璃 */
+  --bg-card-strong: rgba(34, 52, 74, 0.9);
+  --bg-tint: rgba(166, 205, 242, 0.14);
+  --bg-tint-soft: rgba(166, 205, 242, 0.08);
+  --glass-blur: blur(16px);
+  --glass-border: rgba(166, 205, 242, 0.18);
+
+  --accent: #A6CDF2;                        /* 浅冰蓝：主色 */
+  --accent-deep: #C6E2FA;                   /* 更亮浅冰蓝：强调数字 */
+  --accent-cyan: #8FC2EE;
+  --accent-soft: #4E779F;                   /* 低饱和次级图形 */
+
+  --text-primary: #EAF3FC;                  /* 浅冰白，清晰可读 */
+  --text-secondary: #A8BDD2;
+  --text-hint: #7C94AC;
+  --text-on-accent: #14202E;                /* 浅冰蓝按钮上的深灰蓝字 */
+
+  --success: #A6CDF2;
+  --danger: #E3A39A;
+  --danger-bg: rgba(227, 163, 154, 0.16);
+  --border: rgba(166, 205, 242, 0.18);
+
+  --shadow-card: 0 10px 32px rgba(6, 14, 24, 0.48);
+  --glow: 0 0 16px rgba(166, 205, 242, 0.28); /* 星光/进度条少量柔光 */
+  --cover-ring: rgba(166, 205, 242, 0.35);
+  --ripple-line: rgba(166, 205, 242, 0.45);
+  --star-color: #D8EEFF;
+  --wave-color: #4E779F;
+  --nav-bg: #14202E;
+  --nav-fg: #FFFFFF;
+  --tabbar-bg: #1B2A3C;
+  --tabbar-color: #7C94AC;
+  --tabbar-selected: #A6CDF2;
+  --tabbar-border: black;
 }

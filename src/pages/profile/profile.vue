@@ -1,8 +1,11 @@
 <template>
-  <view class="page profile-page">
+  <view class="page profile-page" :class="themeClass">
     <view class="profile-page__title">
-      <text class="page-title">我的</text>
-      <text class="page-subtitle">词库信息与本地数据管理</text>
+      <view class="profile-page__heading">
+        <text class="page-title">我的</text>
+        <text class="page-subtitle">词落屿 · 每一个单词，都藏着一座小岛</text>
+      </view>
+      <theme-toggle />
     </view>
 
     <view class="panel">
@@ -32,7 +35,7 @@
         </view>
         <switch
           :checked="cloudSyncEnabled"
-          color="#7FB3E8"
+          :color="accentColor"
           @change="onSyncChange"
         />
       </view>
@@ -47,12 +50,18 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
+import ThemeToggle from '../../components/ThemeToggle.vue'
 import vocab, { vocabByLevel } from '../../data/index.js'
 import * as repository from '../../storage/repository.js'
 import * as cloudSync from '../../storage/cloudSync.js'
 import { clearSessionBus } from '../../utils/sessionBus.js'
+import { useTheme } from '../../utils/theme.js'
+
+const { themeClass, isDark } = useTheme()
+const accentColor = computed(() => (isDark.value ? '#A6CDF2' : '#7FB3E8'))
+const dangerColor = computed(() => (isDark.value ? '#E3A39A' : '#C97B70'))
 
 const cloudSyncEnabled = ref(false)
 
@@ -79,7 +88,7 @@ function confirmClear() {
     title: '清空本地数据',
     content: '将清除全部学习进度与记录，且无法恢复，确定继续吗？',
     confirmText: '清空',
-    confirmColor: '#D98C82',
+    confirmColor: dangerColor.value,
     success: (res) => {
       if (!res.confirm) return
       repository.clearAll()
@@ -100,10 +109,17 @@ function confirmClear() {
 
 .profile-page__title {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+  margin-bottom: 6px;
+}
+
+.profile-page__heading {
+  display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 8px;
-  margin-bottom: 6px;
 }
 
 .page-title {
@@ -121,7 +137,7 @@ function confirmClear() {
 .panel {
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
   padding: var(--space-card);
   display: flex;

@@ -39,7 +39,7 @@ defineEmits(['action'])
   text-align: center;
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
   animation: float-up var(--motion-normal) ease-out both;
 }

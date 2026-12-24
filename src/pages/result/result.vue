@@ -1,5 +1,9 @@
 <template>
-  <view class="page result-page">
+  <view class="page result-page" :class="themeClass">
+    <view class="result-page__top">
+      <text class="top-bar__brand">词落屿</text>
+      <theme-toggle />
+    </view>
     <empty-state
       v-if="!session"
       title="暂无结算结果"
@@ -58,9 +62,13 @@
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import EmptyState from '../../components/EmptyState.vue'
+import ThemeToggle from '../../components/ThemeToggle.vue'
 import * as repository from '../../storage/repository.js'
 import { formatDuration } from '../../utils/format.js'
 import { getResultSummary } from '../../utils/sessionBus.js'
+import { useTheme } from '../../utils/theme.js'
+
+const { themeClass } = useTheme()
 
 const session = ref(null)
 
@@ -90,10 +98,24 @@ function goHome() {
   gap: var(--space-section);
 }
 
+.result-page__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.top-bar__brand {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-hint);
+  letter-spacing: 2px;
+}
+
 .result-hero {
-  background: radial-gradient(circle at 50% 20%, #FFFFFF 0%, var(--bg-tint-soft) 100%);
+  background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
   padding: 36px var(--space-card);
   display: flex;
@@ -133,7 +155,7 @@ function goHome() {
   min-width: 0;
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
   padding: 16px 10px;
   display: flex;
@@ -172,7 +194,7 @@ function goHome() {
 .all-correct-card {
   background: var(--bg-card);
   border-radius: var(--radius-card);
-  border: 0.5px solid var(--border);
+  border: 0.5px solid var(--glass-border);
   box-shadow: var(--shadow-card);
   padding: var(--space-card);
 }

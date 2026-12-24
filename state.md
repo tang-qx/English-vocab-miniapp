@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 00:18 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 00:53 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -10,7 +10,7 @@
 - 起点：微信云开发 QuickStart 模板（`miniprogram/` 原生 + `cloudfunctions/`），`appid: wx4cbfcac5315dc680`（公开标识）。
 - 已确认架构：uni-app(Vue3+Vite) 单仓；迁移完成后删除旧 `miniprogram/` 模板页面，保留精简 `cloudfunctions/` 作可选云同步。
 - 已确认 4 项：H5 优先「发布为应用」+ `base: './'` 兼容静态托管；词库 CET-4/通用高频 300+ 条；云同步先做预留开关、首版不打通。
-- 正式名称（2026-12-25 确认）：「词落屿 · Words under the surface」，冰蓝极简学习风「冰面下的单词本」；仅更名 + 换肤 + 动效 + 图标 + 文档同步，核心业务逻辑/词库/SRS/存储/单测均未重写。
+- 正式名称（2026-12-25 确认）：「词落屿」，英文小标 `Words on the Isle`，氛围句 `Words beneath the surface.` /「每一个单词，都藏着一座小岛。」；双主题玻璃风（浅色「通透玻璃风」+ 深色「深夜冰湖」）。历次更名与换肤均只改视觉/文案/文档，核心业务逻辑/词库/SRS/存储/单测均未重写。
 
 ## 2. 冻结契约状态
 
@@ -21,7 +21,7 @@
 | Storage / Engine 接口 | `spec.md` §4.7-4.8 | 已冻结 |
 | 页面路由与 TabBar | `spec.md` §4.9 | 已冻结 |
 | 编译输出与双入口 | `spec.md` §5 | 已冻结 |
-| 设计令牌与组件规范 | `ui-spec.md` | 已冻结 v1.1（冰蓝主题） |
+| 设计令牌与组件规范 | `ui-spec.md` | 已冻结 v1.2（双主题玻璃风） |
 
 ## 3. 模块与分支进度
 
@@ -61,6 +61,15 @@
   - 补齐 4 项 × 2 态 tabBar 图标（`src/static/tabbar/`，`scripts/gen-tabbar-icons.mjs` 生成），`pages.json` 已配置。
   - 同步 `docs/ui-references`（3 md + 3 线框 + README）与 `ui-spec.md` / `spec.md` v1.1 / `agent.md` / `README.md`。
   - 保留单测全通过（词库 331、engine 6/6、storage 8/8）；双端构建通过；公开 H5 以「词落屿」重新发布。
+- **Wave 5（已完成，2026-12-25 文案彻底统一 + 双主题玻璃风升级 + 封面素材落地）**：
+  - 文案统一为「词落屿」/ `Words on the Isle` / `Words beneath the surface.` /「每一个单词，都藏着一座小岛。」；清除 `Words under the surface` 与「冰面下的单词本」等旧文案（index.html / manifest / H5 title / 首页 / 我的 / README / agent / spec / ui-spec / state / docs 全同步）。
+  - 图1 圆形冰山 `WORDS` 封面保存为 `src/static/cover/words-isle.jpg`，首页圆形容器直接启用；图2/图3 仅作浅色玻璃与深夜冰湖风格参考，未整图贴背景。
+  - 双主题令牌 `tokens.css` + `base.css` + `uni.scss`：`html[data-theme="light"|"dark"]` 与 `.theme-light/.theme-dark` 切换；浅色 `#EEF5FC` + 半透明白卡 + `blur(16px)` + 雾蓝 `#7FB3E8`，深色 `#14202E`（非纯黑）+ 半透明深蓝卡 + 浅冰蓝 `#A6CDF2` + 柔光；两套文字对比度清晰。
+  - 新增 `src/utils/theme.js` + `src/components/ThemeToggle.vue`：右上角圆形玻璃切换按钮，选择写入 localStorage/uni storage 刷新保持，默认浅色；同步导航栏颜色与 tabBar 样式/图标。
+  - 单词卡升级为 CSS 3D 翻面（正面单词+音标，背面释义/例句/词根或等级兼容字段），不改动词库数据结构；首页「小岛进度」、玻璃卡片、淡圆形/水波/星光点缀、0.25–0.28s 动效。
+  - tabBar 图标扩展为浅/深双主题各普通+选中共 16 个 PNG（`scripts/gen-tabbar-icons.mjs`），主题切换时由 `theme.js` 动态替换。
+  - 更新 `ui-spec.md`（双主题规范）、`docs/ui-references`（README + 3 md + 3 线框 + 双主题参考表）、`spec.md` / `README.md` / `state.md`。
+  - 保留单测全通过（词库 331、engine 6/6、storage 8/8）；`npm run build:h5` 与 `npm run build:mp-weixin` 均成功，产物含新封面/深色图标、无旧名旧色残留。
 
 ## 9. 全量验收核对
 
@@ -95,6 +104,8 @@
 | `main` | `80c2168` | chore: migrate to uni-app single repo, remove legacy template and simplify cloudfunctions |
 | `main` | `05f744e` | docs: update state.md with Wave 3 completion and H5 publish |
 | `main` | `8e29e01` | feat: rename to 词落屿, apply ice-blue theme, tabbar icons and motion（Wave 4） |
+| `main` | `614d5b4` | docs: update state.md with Wave 4 rename/theme records |
+| `main` | `feat: unify copy, dual-theme glass UI, cover asset and flip card`（Wave 5，见下条回写） | 文案统一 + 双主题玻璃风 + 封面素材 + 单词卡翻面 + 双主题图标 + 文档同步 |
 
 ## 6. Worktree 记录
 
@@ -108,7 +119,7 @@
 
 ## 7. 下一步
 
-- 小程序体验版：用微信开发者工具导入 `dist/build/mp-weixin`（appid `wx4cbfcac5315dc680`）上传体验版并添加体验成员；如需 H5 内容更新，改完代码后 `npm run build:h5` 再重新「发布为应用」。
+- 小程序体验版：用微信开发者工具导入 `dist/build/mp-weixin`（appid `wx4cbfcac5315dc680`）上传体验版并添加体验成员；如需 H5 内容更新，改完代码后 `npm run build:h5` 再重新「发布为应用」（会覆盖同一链接）。
 - 云同步云函数 `cloudfunctions/syncData` 已占位，后续可按需打通。
 
 ## 8. 风险与备注

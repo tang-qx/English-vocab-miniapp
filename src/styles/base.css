@@ -1,41 +1,4 @@
-/* 全局基础样式：基于 ui-spec.md §1 设计令牌（冰蓝极简学习风） */
-/* 微信小程序 WXSS 不支持 :root，故在 page 节点镜像一份令牌保证双端继承；权威定义见 tokens.css */
-page {
-  --bg-page: #F4F8FC;
-  --bg-card: #FFFFFF;
-  --bg-tint: #E7F1FC;
-  --bg-tint-soft: #F0F6FD;
-  --accent: #7FB3E8;
-  --accent-deep: #6AA4DE;
-  --accent-cyan: #A6CDF2;
-  --accent-soft: #BBDDF7;
-  --text-primary: #2C3E50;
-  --text-secondary: #6B7C93;
-  --text-hint: #93A3B8;
-  --text-on-accent: #FFFFFF;
-  --success: #7FB3E8;
-  --danger: #D98C82;
-  --danger-bg: #FBEDEA;
-  --border: #E1ECF7;
-  --shadow-card: 0 8px 24px rgba(127, 179, 232, 0.15);
-  --radius-card: 18px;
-  --radius-btn: 14px;
-  --radius-pill: 999px;
-  --space-page: 20px;
-  --space-card: 20px;
-  --space-gap: 14px;
-  --space-section: 28px;
-  --motion-fast: 0.25s;
-  --motion-normal: 0.28s;
-  --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
+/* 全局基础样式：双主题玻璃风（浅色通透玻璃 / 深夜冰湖），令牌见 tokens.css */
 page,
 body,
 #app {
@@ -48,6 +11,13 @@ body,
   font-weight: 400;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  transition: background var(--motion-normal) ease, color var(--motion-normal) ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 button,
@@ -58,11 +28,26 @@ textarea {
   color: inherit;
 }
 
-/* 通用轻柔卡片阴影与缓慢上浮动效（0.28s） */
-.card-shadow {
+/* 玻璃卡片：半透明 + 轻微模糊；不支持 backdrop-filter 时优雅降级为半透明纯色 */
+.card-shadow,
+.word-card__face,
+.empty-state,
+.panel,
+.result-hero,
+.metric-card,
+.wrong-card,
+.all-correct-card,
+.record-item,
+.stat-card,
+.plan-card,
+.day-pill,
+.theme-toggle {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-card);
 }
 
+/* 卡片缓慢上浮（0.28s） */
 @keyframes float-up {
   from {
     opacity: 0;
@@ -78,21 +63,35 @@ textarea {
   animation: float-up var(--motion-normal) ease-out both;
 }
 
+/* 星光轻微闪烁（柔和循环，非刺眼） */
 @keyframes star-twinkle {
   0%,
   100% {
-    opacity: 0.35;
+    opacity: 0.3;
+    transform: scale(0.9);
   }
   50% {
     opacity: 1;
+    transform: scale(1.1);
   }
 }
 
 .anim-twinkle {
-  animation: star-twinkle 2.4s ease-in-out infinite;
+  animation: star-twinkle 2.6s ease-in-out infinite;
 }
 
-/* 页面底部极浅水波装饰：纯 CSS 双椭圆叠加（App.vue .page::after 使用），小程序/H5 均兼容 */
+/* 水波缓慢移动（安静、通透） */
+@keyframes wave-drift {
+  0%,
+  100% {
+    transform: translateX(-2%);
+  }
+  50% {
+    transform: translateX(2%);
+  }
+}
+
+/* 页面底部极浅水波装饰：纯 CSS 双弧叠加，双端兼容 */
 .page {
   position: relative;
 }
@@ -102,11 +101,12 @@ textarea {
   position: absolute;
   left: -30%;
   right: -30%;
-  bottom: -72px;
-  height: 96px;
+  bottom: -76px;
+  height: 100px;
   border-radius: 50% 50% 0 0;
-  background: var(--accent-soft);
-  opacity: 0.16;
+  background: var(--wave-color);
+  opacity: 0.14;
   pointer-events: none;
   z-index: 0;
+  animation: wave-drift 14s ease-in-out infinite;
 }
