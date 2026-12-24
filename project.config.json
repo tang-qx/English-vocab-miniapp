@@ -1,5 +1,5 @@
 {
-  "miniprogramRoot": "miniprogram/",
+  "miniprogramRoot": "dist/dev/mp-weixin/",
   "cloudfunctionRoot": "cloudfunctions/",
   "setting": {
     "urlCheck": true,
@@ -45,7 +45,7 @@
     "disableSWC": true
   },
   "appid": "wx4cbfcac5315dc680",
-  "projectname": "quickstart-wx-cloud",
+  "projectname": "english-vocab-miniapp",
   "libVersion": "2.20.1",
   "cloudfunctionTemplateRoot": "cloudfunctionTemplate/",
   "condition": {
@@ -62,17 +62,11 @@
       "list": []
     },
     "miniprogram": {
-      "list": [
-        {
-          "id": -1,
-          "name": "db guide",
-          "pathName": "pages/databaseGuide/databaseGuide"
-        }
-      ]
+      "list": []
     }
   },
   "compileType": "miniprogram",
-  "srcMiniprogramRoot": "miniprogram/",
+  "srcMiniprogramRoot": "dist/dev/mp-weixin/",
   "packOptions": {
     "ignore": [],
     "include": []

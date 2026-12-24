@@ -1,6 +1,11 @@
 ﻿node_modules/
 dist/
+dist/dev/
+dist/build/
 unpackage/
 project.private.config.json
 .env
+.env.local
+*.key
+cloudfunctions/*/node_modules/
 .DS_Store
