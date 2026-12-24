@@ -96,10 +96,12 @@ onShow(refresh)
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-card);
   padding: var(--space-card);
   display: flex;
   flex-direction: column;
   gap: 18px;
+  animation: float-up var(--motion-normal) ease-out both;
 }
 
 .panel__title {
@@ -130,7 +132,7 @@ onShow(refresh)
 .total-item__value {
   font-size: 24px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-deep);
 }
 
 .total-item__label {

@@ -97,10 +97,11 @@ const bars = computed(() => {
   min-height: 0;
   border-radius: 6px 6px 0 0;
   background: var(--accent);
+  transition: height var(--motion-normal) ease;
 }
 
 .bar-chart__bar--today {
-  background: var(--accent-cyan);
+  background: var(--accent-deep);
 }
 
 .bar-chart__label {
@@ -110,6 +111,6 @@ const bars = computed(() => {
 }
 
 .bar-chart__label--today {
-  color: var(--accent);
+  color: var(--accent-deep);
 }
 </style>

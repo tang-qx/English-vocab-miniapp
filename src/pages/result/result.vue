@@ -91,13 +91,15 @@ function goHome() {
 }
 
 .result-hero {
-  background: var(--bg-card);
+  background: radial-gradient(circle at 50% 20%, #FFFFFF 0%, var(--bg-tint-soft) 100%);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-card);
   padding: 36px var(--space-card);
   display: flex;
   flex-direction: column;
   align-items: center;
+  animation: float-up var(--motion-normal) ease-out both;
 }
 
 .result-hero__label {
@@ -110,7 +112,7 @@ function goHome() {
   margin-top: 8px;
   font-size: 40px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-deep);
   line-height: 1.2;
 }
 
@@ -132,6 +134,7 @@ function goHome() {
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-card);
   padding: 16px 10px;
   display: flex;
   flex-direction: column;
@@ -170,6 +173,7 @@ function goHome() {
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-card);
   padding: var(--space-card);
 }
 
@@ -213,7 +217,7 @@ function goHome() {
 
 .wrong-item__tag {
   flex: none;
-  background: #F7E8E4;
+  background: var(--danger-bg);
   color: var(--danger);
   border-radius: var(--radius-pill);
   padding: 3px 10px;
@@ -224,7 +228,7 @@ function goHome() {
 .all-correct-card__text {
   font-size: 14px;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--accent-deep);
 }
 
 .result-page__footer {
@@ -250,7 +254,12 @@ function goHome() {
   border: none;
 }
 
+.btn-primary {
+  box-shadow: var(--shadow-card);
+  transition: background var(--motion-fast) ease;
+}
+
 .btn-primary--active {
-  opacity: 0.88;
+  background: var(--accent-deep);
 }
 </style>

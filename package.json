@@ -2,7 +2,7 @@
   "name": "english-vocab-miniapp",
   "version": "1.0.0",
   "private": true,
-  "description": "词光 · 英语词汇 — uni-app(Vue3 + Vite) 单仓，双端编译微信小程序与 H5",
+  "description": "词落屿 · 冰面下的单词本 — uni-app(Vue3 + Vite) 单仓，双端编译微信小程序与 H5",
   "scripts": {
     "dev:mp-weixin": "uni -p mp-weixin",
     "build:mp-weixin": "uni build -p mp-weixin",

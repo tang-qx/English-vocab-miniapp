@@ -1,6 +1,6 @@
-# English-vocab-miniapp（词光 · 英语词汇）
+# English-vocab-miniapp（词落屿 · Words under the surface）
 
-基于 uni-app（Vue3 + Vite）的单仓项目，一次开发同时编译微信小程序与 H5。
+冰蓝极简学习风「冰面下的单词本」，基于 uni-app（Vue3 + Vite）的单仓项目，一次开发同时编译微信小程序与 H5。
 
 ## 双端构建命令
 
@@ -17,7 +17,8 @@
 
 ## 目录说明
 
-- `src/pages.json`：冻结的 6 个页面路由与 4 项 tabBar（当前为纯文字 tabBar，图标资源后续补充）。
-- `src/styles/tokens.css`：设计令牌（视觉唯一事实来源，见 `ui-spec.md` §1）。
-- `src/pages/*`：Wave 1 最小占位页，Wave 2 填充真实业务内容。
-- 旧 `miniprogram/` 与 `cloudfunctions/` 目录暂保留（迁移收尾由总控统一清理），不要直接编辑旧模板页面。
+- `src/pages.json`：6 个页面路由与 4 项带图标 tabBar（图标位于 `src/static/tabbar/`）。
+- `src/styles/tokens.css`：冰蓝设计令牌（视觉唯一事实来源，见 `ui-spec.md` §1）。
+- `src/pages/*`：学习闭环、记录明细、统计与我的页面。
+- `src/static/tabbar/`：4 项 × 2 态 tabBar 图标，由 `scripts/gen-tabbar-icons.mjs` 生成。
+- 首页圆形封面默认使用内置 CSS 冰蓝水面/星光，将 `src/pages/index/index.vue` 的 `coverImage` 填入图片路径即可替换。

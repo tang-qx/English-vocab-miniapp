@@ -136,6 +136,7 @@ function goStudy() {
   align-items: center;
   justify-content: center;
   gap: 2px;
+  transition: background var(--motion-fast) ease;
 }
 
 .day-pill::after {
@@ -144,11 +145,11 @@ function goStudy() {
 
 .day-pill--active {
   background: var(--bg-tint);
-  border-color: var(--accent-cyan);
+  border-color: var(--accent);
 }
 
 .day-pill--hover {
-  opacity: 0.88;
+  background: var(--bg-tint-soft);
 }
 
 .day-pill__label {
@@ -159,7 +160,7 @@ function goStudy() {
 }
 
 .day-pill--active .day-pill__label {
-  color: var(--accent);
+  color: var(--accent-deep);
 }
 
 .day-pill__date {
@@ -179,17 +180,19 @@ function goStudy() {
 .record-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .record-item {
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--border);
-  padding: 16px var(--space-card);
+  box-shadow: var(--shadow-card);
+  padding: 18px var(--space-card);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+  animation: float-up var(--motion-fast) ease-out both;
 }
 
 .record-item__meta {

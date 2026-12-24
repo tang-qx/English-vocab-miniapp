@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-24 23:56 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 00:18 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -10,6 +10,7 @@
 - 起点：微信云开发 QuickStart 模板（`miniprogram/` 原生 + `cloudfunctions/`），`appid: wx4cbfcac5315dc680`（公开标识）。
 - 已确认架构：uni-app(Vue3+Vite) 单仓；迁移完成后删除旧 `miniprogram/` 模板页面，保留精简 `cloudfunctions/` 作可选云同步。
 - 已确认 4 项：H5 优先「发布为应用」+ `base: './'` 兼容静态托管；词库 CET-4/通用高频 300+ 条；云同步先做预留开关、首版不打通。
+- 正式名称（2026-12-25 确认）：「词落屿 · Words under the surface」，冰蓝极简学习风「冰面下的单词本」；仅更名 + 换肤 + 动效 + 图标 + 文档同步，核心业务逻辑/词库/SRS/存储/单测均未重写。
 
 ## 2. 冻结契约状态
 
@@ -20,7 +21,7 @@
 | Storage / Engine 接口 | `spec.md` §4.7-4.8 | 已冻结 |
 | 页面路由与 TabBar | `spec.md` §4.9 | 已冻结 |
 | 编译输出与双入口 | `spec.md` §5 | 已冻结 |
-| 设计令牌与组件规范 | `ui-spec.md` | 已冻结 |
+| 设计令牌与组件规范 | `ui-spec.md` | 已冻结 v1.1（冰蓝主题） |
 
 ## 3. 模块与分支进度
 
@@ -53,6 +54,13 @@
   - 双端构建验证通过：`npm run build:h5` → `dist/build/h5`（引用 `./assets/` 相对路径）；`uni build -p mp-weixin` → `dist/build/mp-weixin`（6 页面 + 4 tabBar）。
   - 公开 H5 主入口已发布：「发布为应用」生成分享链接 `https://ciguang-vocab-44077.app.workbuddy.host/?sharecode=ULIY2Q4HRU`（`verified: true`）。
   - 小程序体验版：需用微信开发者工具导入 `dist/build/mp-weixin`（或 `dist/dev/mp-weixin`）上传并添加体验成员，由用户操作。
+- **Wave 4（已完成，2026-12-25 更名 + 冰蓝换肤）**：
+  - 全局更名「词光」→「词落屿」（manifest / pages / index.html / H5 title / 导航栏 / 文档 / 线框全同步，零残留）。
+  - 主题换肤为冰蓝极简学习风：`tokens.css` / `base.css` / `uni.scss` 全面替换为 `#F4F8FC / #FFFFFF / #7FB3E8 / #2C3E50 / #6B7C93 / #BBDDF7`，圆角 18px、轻柔阴影 `0 8px 24px rgba(127,179,232,0.15)`；清除全部旧暖白/墨绿色值。
+  - 首页圆形冰蓝水面/星光封面（`coverImage` 预留可替换路径）+「词落屿」+「Words under the surface」+ 今日进度；单词卡翻面/卡片上浮/星光闪烁动效（0.25–0.28s）；页面底部浅水波装饰。
+  - 补齐 4 项 × 2 态 tabBar 图标（`src/static/tabbar/`，`scripts/gen-tabbar-icons.mjs` 生成），`pages.json` 已配置。
+  - 同步 `docs/ui-references`（3 md + 3 线框 + README）与 `ui-spec.md` / `spec.md` v1.1 / `agent.md` / `README.md`。
+  - 保留单测全通过（词库 331、engine 6/6、storage 8/8）；双端构建通过；公开 H5 以「词落屿」重新发布。
 
 ## 9. 全量验收核对
 
@@ -85,6 +93,8 @@
 | `main` | `e91d968` | merge: integrate feat/pages-ui into main (Wave 2) |
 | `main` | `1ee8305` | docs: update state.md after Wave 2 merge |
 | `main` | `80c2168` | chore: migrate to uni-app single repo, remove legacy template and simplify cloudfunctions |
+| `main` | `05f744e` | docs: update state.md with Wave 3 completion and H5 publish |
+| `main` | `feat: rename to 词落屿, apply ice-blue theme, tabbar icons and motion` | Wave 4 更名 + 冰蓝换肤 + 图标 + 动效 + 文档同步 |
 
 ## 6. Worktree 记录
 

@@ -20,7 +20,8 @@
       </view>
 
       <word-card
-        class="study-page__card"
+        :key="currentItem.word.id"
+        class="study-page__card anim-float-up"
         :word="currentItem.word"
         :mode="currentItem.mode"
         :show-meaning="showMeaning"
@@ -226,6 +227,7 @@ function goHome() {
   height: 100%;
   border-radius: var(--radius-pill);
   background: var(--accent);
+  transition: width var(--motion-normal) ease;
 }
 
 .study-page__card {
@@ -245,11 +247,12 @@ function goHome() {
   line-height: 44px;
   padding: 0 20px;
   background: var(--bg-tint);
-  color: var(--accent);
+  color: var(--accent-deep);
   border: none;
   border-radius: var(--radius-btn);
   font-size: 15px;
   font-weight: 500;
+  transition: background var(--motion-fast) ease;
 }
 
 .btn-reveal::after {
@@ -257,7 +260,7 @@ function goHome() {
 }
 
 .btn-reveal--active {
-  opacity: 0.85;
+  background: var(--accent-soft);
 }
 
 .study-page__choices {
@@ -275,6 +278,7 @@ function goHome() {
   border-radius: var(--radius-btn);
   font-size: 15px;
   font-weight: 500;
+  transition: background var(--motion-fast) ease;
 }
 
 .btn-correct::after,
@@ -288,15 +292,16 @@ function goHome() {
 }
 
 .btn-correct--active {
-  opacity: 0.88;
+  background: var(--accent-deep);
 }
 
 .btn-wrong {
-  background: #F7E8E4;
+  background: var(--danger-bg);
   color: var(--danger);
 }
 
 .btn-wrong--active {
-  opacity: 0.88;
+  background: var(--danger);
+  color: var(--text-on-accent);
 }
 </style>

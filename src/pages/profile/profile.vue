@@ -32,7 +32,7 @@
         </view>
         <switch
           :checked="cloudSyncEnabled"
-          color="#2E6B5E"
+          color="#7FB3E8"
           @change="onSyncChange"
         />
       </view>
@@ -79,7 +79,7 @@ function confirmClear() {
     title: '清空本地数据',
     content: '将清除全部学习进度与记录，且无法恢复，确定继续吗？',
     confirmText: '清空',
-    confirmColor: '#C86B5B',
+    confirmColor: '#D98C82',
     success: (res) => {
       if (!res.confirm) return
       repository.clearAll()
@@ -122,10 +122,12 @@ function confirmClear() {
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-card);
   padding: var(--space-card);
   display: flex;
   flex-direction: column;
   gap: 12px;
+  animation: float-up var(--motion-normal) ease-out both;
 }
 
 .panel__title {
@@ -150,7 +152,7 @@ function confirmClear() {
 .vocab-total__num {
   font-size: 32px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-deep);
   line-height: 1.2;
 }
 
@@ -211,12 +213,13 @@ function confirmClear() {
   height: 44px;
   line-height: 44px;
   padding: 0 20px;
-  background: #F7E8E4;
+  background: var(--danger-bg);
   color: var(--danger);
   border: none;
   border-radius: var(--radius-btn);
   font-size: 15px;
   font-weight: 500;
+  transition: background var(--motion-fast) ease;
 }
 
 .btn-danger::after {
@@ -224,6 +227,7 @@ function confirmClear() {
 }
 
 .btn-danger--active {
-  opacity: 0.88;
+  background: var(--danger);
+  color: var(--text-on-accent);
 }
 </style>

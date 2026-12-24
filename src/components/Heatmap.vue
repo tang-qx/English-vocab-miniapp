@@ -144,7 +144,7 @@ const rowLabels = ['4周前', '3周前', '上周', '本周']
 }
 
 .heatmap__cell--today {
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-deep);
 }
 
 .heatmap__legend {

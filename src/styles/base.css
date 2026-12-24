@@ -1,27 +1,32 @@
-/* 全局基础样式：基于 ui-spec.md §1 设计令牌 */
+/* 全局基础样式：基于 ui-spec.md §1 设计令牌（冰蓝极简学习风） */
 /* 微信小程序 WXSS 不支持 :root，故在 page 节点镜像一份令牌保证双端继承；权威定义见 tokens.css */
 page {
-  --bg-page: #FAF9F5;
+  --bg-page: #F4F8FC;
   --bg-card: #FFFFFF;
-  --bg-tint: #EAF3EF;
-  --bg-tint-soft: #F3F7F5;
-  --accent: #2E6B5E;
-  --accent-cyan: #5BA89A;
-  --accent-soft: #9CC7BD;
-  --text-primary: #26332F;
-  --text-secondary: #6B7A74;
-  --text-hint: #9AA6A0;
+  --bg-tint: #E7F1FC;
+  --bg-tint-soft: #F0F6FD;
+  --accent: #7FB3E8;
+  --accent-deep: #6AA4DE;
+  --accent-cyan: #A6CDF2;
+  --accent-soft: #BBDDF7;
+  --text-primary: #2C3E50;
+  --text-secondary: #6B7C93;
+  --text-hint: #93A3B8;
   --text-on-accent: #FFFFFF;
-  --success: #2E6B5E;
-  --danger: #C86B5B;
-  --border: #E8E6DF;
-  --radius-card: 16px;
-  --radius-btn: 12px;
+  --success: #7FB3E8;
+  --danger: #D98C82;
+  --danger-bg: #FBEDEA;
+  --border: #E1ECF7;
+  --shadow-card: 0 8px 24px rgba(127, 179, 232, 0.15);
+  --radius-card: 18px;
+  --radius-btn: 14px;
   --radius-pill: 999px;
   --space-page: 20px;
   --space-card: 20px;
   --space-gap: 14px;
   --space-section: 28px;
+  --motion-fast: 0.25s;
+  --motion-normal: 0.28s;
   --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
 }
 
@@ -51,4 +56,57 @@ textarea {
   font-family: inherit;
   font-size: inherit;
   color: inherit;
+}
+
+/* 通用轻柔卡片阴影与缓慢上浮动效（0.28s） */
+.card-shadow {
+  box-shadow: var(--shadow-card);
+}
+
+@keyframes float-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-float-up {
+  animation: float-up var(--motion-normal) ease-out both;
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.anim-twinkle {
+  animation: star-twinkle 2.4s ease-in-out infinite;
+}
+
+/* 页面底部极浅水波装饰：纯 CSS 双椭圆叠加（App.vue .page::after 使用），小程序/H5 均兼容 */
+.page {
+  position: relative;
+}
+
+.page::after {
+  content: '';
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: -72px;
+  height: 96px;
+  border-radius: 50% 50% 0 0;
+  background: var(--accent-soft);
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
 }

@@ -25,7 +25,7 @@ defineProps({
 }
 
 .result-badge--wrong {
-  background: #F7E8E4;
+  background: var(--danger-bg);
 }
 
 .result-badge__text {

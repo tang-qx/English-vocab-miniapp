@@ -1,35 +1,53 @@
 <template>
   <view class="page index-page">
-    <view class="index-page__header">
-      <view>
-        <text class="index-page__title">{{ greeting }}</text>
-        <text class="index-page__subtitle">{{ headerHint }}</text>
+    <!-- 圆形冰蓝水面/星光封面：coverImage 留空时使用内置 CSS 水面星光；填入图片路径即可替换 -->
+    <view class="hero anim-float-up">
+      <view class="hero__cover">
+        <image
+          v-if="coverImage"
+          class="hero__cover-image"
+          :src="coverImage"
+          mode="aspectFill"
+        />
+        <view v-else class="hero__water">
+          <view class="hero__ripple hero__ripple--outer"></view>
+          <view class="hero__ripple hero__ripple--mid"></view>
+          <view class="hero__ripple hero__ripple--inner"></view>
+          <view class="hero__star hero__star--1 anim-twinkle"></view>
+          <view class="hero__star hero__star--2 anim-twinkle"></view>
+          <view class="hero__star hero__star--3 anim-twinkle"></view>
+          <view class="hero__star hero__star--4 anim-twinkle"></view>
+        </view>
       </view>
-      <view class="index-page__streak">
-        <text class="index-page__streak-num">{{ streak }}</text>
-        <text class="index-page__streak-label">连续学习天</text>
+
+      <text class="hero__title">词落屿</text>
+      <text class="hero__tagline">Words under the surface</text>
+
+      <view class="hero__streak">
+        <text class="hero__streak-num">{{ streak }}</text>
+        <text class="hero__streak-label">连续学习天 · {{ greeting }}</text>
       </view>
     </view>
 
-    <view class="stat-row">
-      <view class="stat-card">
+    <view class="stat-row anim-float-up">
+      <view class="stat-card card-shadow">
         <text class="stat-card__num">{{ todayNewCount }}</text>
         <text class="stat-card__label">今日新词</text>
         <text class="stat-card__note" v-if="todayLearned > 0">已学 {{ todayLearned }}</text>
       </view>
-      <view class="stat-card">
+      <view class="stat-card card-shadow">
         <text class="stat-card__num">{{ dueCount }}</text>
         <text class="stat-card__label">待复习</text>
       </view>
-      <view class="stat-card">
+      <view class="stat-card card-shadow">
         <text class="stat-card__num">{{ masteredCount }}</text>
         <text class="stat-card__label">已掌握</text>
       </view>
     </view>
 
-    <view class="index-page__section">
-      <text class="section-title">开始学习</text>
-      <view class="plan-card">
+    <view class="index-page__section anim-float-up">
+      <text class="section-title">今日进度</text>
+      <view class="plan-card card-shadow">
         <text class="plan-card__line" v-if="hasPlan">今日计划：{{ planNewCount }} 个新词 · {{ planReviewCount }} 个复习词</text>
         <text class="plan-card__line" v-else>今天没有待学内容，明天再来吧</text>
         <text class="plan-card__note">先学新词，再复习到期旧词，答错的词明日重现</text>
@@ -58,6 +76,9 @@ import * as repository from '../../storage/repository.js'
 import { localNowIso, streakFromRecords } from '../../utils/format.js'
 import { setPendingSession } from '../../utils/sessionBus.js'
 
+// 预留可替换封面图路径：填入如 '/static/cover.png' 即启用自定义封面，留空使用内置冰蓝水面星光
+const coverImage = ''
+
 const progressMap = ref({})
 const records = ref([])
 const todayLearned = ref(0)
@@ -68,10 +89,6 @@ const greeting = computed(() => {
   if (hour < 11) return '早上好'
   if (hour < 18) return '下午好'
   return '晚上好'
-})
-
-const headerHint = computed(() => {
-  return hasPlan.value ? '今天也来记几个词吧' : '今天的词汇已复习完毕'
 })
 
 const streak = computed(() => streakFromRecords(records.value))
@@ -122,45 +139,137 @@ function startStudy() {
   gap: var(--space-section);
 }
 
-.index-page__header {
+.hero {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding-top: 8px;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 12px;
+  text-align: center;
 }
 
-.index-page__title {
+.hero__cover {
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(187, 221, 247, 0.7);
+}
+
+.hero__cover-image {
+  width: 100%;
+  height: 100%;
   display: block;
-  font-size: 22px;
+}
+
+.hero__water {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #FFFFFF 0%, #E7F1FC 48%, #BBDDF7 100%);
+}
+
+.hero__ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  transform: translate(-50%, -50%);
+}
+
+.hero__ripple--outer {
+  width: 132px;
+  height: 132px;
+  opacity: 0.55;
+}
+
+.hero__ripple--mid {
+  width: 92px;
+  height: 92px;
+  opacity: 0.7;
+}
+
+.hero__ripple--inner {
+  width: 52px;
+  height: 52px;
+  opacity: 0.9;
+}
+
+.hero__star {
+  position: absolute;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.hero__star--1 {
+  width: 6px;
+  height: 6px;
+  left: 38px;
+  top: 46px;
+  animation-delay: 0s;
+}
+
+.hero__star--2 {
+  width: 4px;
+  height: 4px;
+  right: 42px;
+  top: 62px;
+  animation-delay: 0.6s;
+}
+
+.hero__star--3 {
+  width: 5px;
+  height: 5px;
+  left: 58px;
+  bottom: 44px;
+  animation-delay: 1.2s;
+}
+
+.hero__star--4 {
+  width: 3px;
+  height: 3px;
+  right: 56px;
+  bottom: 50px;
+  animation-delay: 1.8s;
+}
+
+.hero__title {
+  margin-top: 20px;
+  font-size: 26px;
   font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.4;
+  letter-spacing: 2px;
+  line-height: 1.3;
 }
 
-.index-page__subtitle {
-  display: block;
-  margin-top: 6px;
+.hero__tagline {
+  margin-top: 4px;
   font-size: 12px;
   font-weight: 400;
   color: var(--text-secondary);
+  letter-spacing: 0.5px;
 }
 
-.index-page__streak {
+.hero__streak {
+  margin-top: 14px;
+  padding: 6px 16px;
+  background: var(--bg-tint);
+  border-radius: var(--radius-pill);
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  flex: none;
+  align-items: baseline;
+  gap: 6px;
 }
 
-.index-page__streak-num {
-  font-size: 32px;
+.hero__streak-num {
+  font-size: 18px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-deep);
   line-height: 1.2;
 }
 
-.index-page__streak-label {
-  margin-top: 2px;
+.hero__streak-label {
   font-size: 11px;
   font-weight: 400;
   color: var(--text-secondary);
@@ -186,7 +295,7 @@ function startStudy() {
 .stat-card__num {
   font-size: 24px;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-deep);
   line-height: 1.3;
 }
 
@@ -240,8 +349,8 @@ function startStudy() {
 
 .index-page__footer {
   margin-top: auto;
-  padding-top: 24px;
-  padding-bottom: 24px;
+  padding-top: 12px;
+  padding-bottom: 20px;
 }
 
 .btn-primary {
@@ -255,6 +364,8 @@ function startStudy() {
   border-radius: var(--radius-btn);
   font-size: 15px;
   font-weight: 500;
+  box-shadow: var(--shadow-card);
+  transition: background var(--motion-fast) ease;
 }
 
 .btn-primary::after {
@@ -262,11 +373,12 @@ function startStudy() {
 }
 
 .btn-primary--active {
-  opacity: 0.88;
+  background: var(--accent-deep);
 }
 
 .btn-primary--disabled {
   background: var(--accent-soft);
-  color: var(--text-on-accent);
+  color: var(--text-primary);
+  box-shadow: none;
 }
 </style>

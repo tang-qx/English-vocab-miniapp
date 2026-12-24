@@ -45,6 +45,7 @@ defineProps({
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-card);
   padding: 24px var(--space-card) 36px;
   min-height: 320px;
   display: flex;
@@ -62,7 +63,7 @@ defineProps({
 .word-card__mode-text {
   font-size: 12px;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--accent-deep);
 }
 
 .word-card__body {
@@ -74,6 +75,17 @@ defineProps({
   justify-content: center;
 }
 
+@keyframes word-flip {
+  from {
+    opacity: 0;
+    transform: rotateX(35deg) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(0deg) translateY(0);
+  }
+}
+
 .word-card__word {
   font-size: 28px;
   font-weight: 500;
@@ -81,6 +93,7 @@ defineProps({
   line-height: 1.4;
   text-align: center;
   word-break: break-word;
+  animation: word-flip var(--motion-normal) ease-out both;
 }
 
 .word-card__phonetic {
@@ -88,6 +101,7 @@ defineProps({
   font-size: 12px;
   font-weight: 400;
   color: var(--text-secondary);
+  animation: word-flip var(--motion-normal) ease-out both;
 }
 
 .word-card__reveal {
@@ -96,6 +110,7 @@ defineProps({
   display: flex;
   flex-direction: column;
   gap: 12px;
+  animation: float-up var(--motion-fast) ease-out both;
 }
 
 .word-card__meaning {

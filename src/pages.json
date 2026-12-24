@@ -3,7 +3,7 @@
     {
       "path": "pages/index/index",
       "style": {
-        "navigationBarTitleText": "今日学习"
+        "navigationBarTitleText": "词落屿"
       }
     },
     {
@@ -38,33 +38,41 @@
     }
   ],
   "window": {
-    "backgroundTextStyle": "dark",
-    "backgroundColor": "#FAF9F5",
-    "navigationBarBackgroundColor": "#FAF9F5",
-    "navigationBarTitleText": "词光",
+    "backgroundTextStyle": "light",
+    "backgroundColor": "#F4F8FC",
+    "navigationBarBackgroundColor": "#F4F8FC",
+    "navigationBarTitleText": "词落屿",
     "navigationBarTextStyle": "black"
   },
   "tabBar": {
-    "color": "#9AA6A0",
-    "selectedColor": "#2E6B5E",
+    "color": "#93A3B8",
+    "selectedColor": "#7FB3E8",
     "backgroundColor": "#FFFFFF",
-    "borderStyle": "black",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "今日学习"
+        "text": "今日学习",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png"
       },
       {
         "pagePath": "pages/records/records",
-        "text": "记录"
+        "text": "记录",
+        "iconPath": "static/tabbar/records.png",
+        "selectedIconPath": "static/tabbar/records-active.png"
       },
       {
         "pagePath": "pages/stats/stats",
-        "text": "统计"
+        "text": "统计",
+        "iconPath": "static/tabbar/stats.png",
+        "selectedIconPath": "static/tabbar/stats-active.png"
       },
       {
         "pagePath": "pages/profile/profile",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "static/tabbar/profile.png",
+        "selectedIconPath": "static/tabbar/profile-active.png"
       }
     ]
   },

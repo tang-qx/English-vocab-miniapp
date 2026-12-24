@@ -40,6 +40,8 @@ defineEmits(['action'])
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-card);
+  animation: float-up var(--motion-normal) ease-out both;
 }
 
 .empty-state__title {
@@ -74,7 +76,11 @@ defineEmits(['action'])
   border: none;
 }
 
+.empty-state__action {
+  transition: background var(--motion-fast) ease;
+}
+
 .empty-state__action--active {
-  opacity: 0.88;
+  background: var(--accent-deep);
 }
 </style>
