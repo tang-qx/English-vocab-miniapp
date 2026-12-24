@@ -19,8 +19,8 @@
 
 | 主题 | 气质 | 令牌落地（见 `ui-spec.md` §1） |
 |---|---|---|
-| 浅色 · 通透玻璃风 | 淡蓝白水面 + 半透明白卡 + 轻雾蓝柔光阴影、安静通透 | `--bg-page: #EEF5FC`、`--bg-card: rgba(255,255,255,0.72)`、`--glass-blur: blur(16px)`、`--accent: #7FB3E8` |
-| 深色 · 深夜冰湖 | 深灰蓝非纯黑 + 半透明深蓝卡 + 浅冰蓝柔光、静谧有呼吸感 | `--bg-page: #14202E`、`--bg-card: rgba(30,46,66,0.72)`、`--accent: #A6CDF2`、`--glow: 0 0 16px rgba(166,205,242,0.28)` |
+| 浅色 · 通透玻璃风 | 淡蓝白水面 + 半透明白卡 + 轻雾蓝柔光阴影、安静通透 | `--bg-page: #EEF5FC`、`--bg-card: rgba(255,255,255,0.80)`、`--glass-blur: blur(16px)`、`--accent: #7FB3E8` |
+| 深色 · 深夜冰湖 | 深灰蓝非纯黑 + 半透明深蓝卡 + 浅冰蓝柔光、静谧有呼吸感 | `--bg-page: #142131`、`--bg-card: rgba(34,54,78,0.72)`、`--accent: #A6CDF2`、`--glow: 0 0 14px rgba(166,205,242,0.32)` |
 
 首页圆形封面直接采用圆形浅蓝冰山 `WORDS` 素材 `src/static/cover/words-isle.jpg`（项目正式封面图）。
 
@@ -28,7 +28,7 @@
 
 | 维度 | 三者的共识 | 本项目令牌落地（浅色 / 深色） |
 |---|---|---|
-| 色彩 | 浅底为主、强调色统一、语义色克制 | 浅色 `--bg-page: #EEF5FC`、`--accent: #7FB3E8`、`--danger: #C97B70`；深色 `--bg-page: #14202E`、`--accent: #A6CDF2`、`--danger: #E3A39A` |
+| 色彩 | 浅底为主、强调色统一、语义色克制 | 浅色 `--bg-page: #EEF5FC`、`--accent: #7FB3E8`、`--danger: #C97B70`；深色 `--bg-page: #142131`、`--accent: #A6CDF2`、`--danger: #E3A39A` |
 | 留白 | 单屏聚焦、卡片呼吸感强 | `--space-page: 20px`、`--space-card: 20px`、`--space-gap: 14px`、`--space-section: 28px` |
 | 卡片 | 圆角、半透明玻璃、轻柔阴影、热区大 | `--radius-card: 20px`、`--radius-btn: 14px`、`--glass-blur: blur(16px)`、`--glass-border`、`--shadow-card`、主按钮 48px |
 | 图表 | 简单柱形 + 数字统计，无花哨渐变 | 近 7 天柱状图（§5）、热力图 4 级、24px/500 `--accent-deep` 数字 |

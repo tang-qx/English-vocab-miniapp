@@ -1,6 +1,6 @@
 # 词落屿 · Words on the Isle
 
-> Words beneath the surface. 每一个单词，都藏着一座小岛。
+> Words beneath the surface. 每一个单词，都藏着一座冰山
 
 双主题玻璃风（浅色「通透玻璃风」+ 深色「深夜冰湖」）英语词汇学习小程序，基于 uni-app（Vue3 + Vite）的单仓项目，一次开发同时编译微信小程序与 H5。
 

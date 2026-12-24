@@ -3,7 +3,7 @@
     <view class="profile-page__title">
       <view class="profile-page__heading">
         <text class="page-title">我的</text>
-        <text class="page-subtitle">词落屿 · 每一个单词，都藏着一座小岛</text>
+        <text class="page-subtitle">词落屿 · 每一个单词，都藏着一座冰山</text>
       </view>
       <theme-toggle />
     </view>

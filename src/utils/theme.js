@@ -26,13 +26,13 @@ function applyChrome(value) {
   try {
     uni.setNavigationBarColor({
       frontColor: isDark ? '#ffffff' : '#000000',
-      backgroundColor: isDark ? '#14202E' : '#EEF5FC'
+      backgroundColor: isDark ? '#142131' : '#EEF5FC'
     })
   } catch (e) {}
 
   try {
     uni.setTabBarStyle({
-      backgroundColor: isDark ? '#1B2A3C' : '#FFFFFF',
+      backgroundColor: isDark ? '#1B2C40' : '#FFFFFF',
       borderStyle: isDark ? 'black' : 'white',
       color: isDark ? '#7C94AC' : '#93A3B8',
       selectedColor: isDark ? '#A6CDF2' : '#7FB3E8'

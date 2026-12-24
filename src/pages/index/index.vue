@@ -1,12 +1,26 @@
 <template>
   <view class="page index-page" :class="themeClass">
-    <!-- 顶部导航：右上角主题切换 -->
+    <!-- 背景层：淡蓝白水面波纹 + 少量气泡与星光（纯 CSS，双端兼容） -->
+    <view class="scene" aria-hidden="true">
+      <view class="scene__glow"></view>
+      <view class="water-ripple scene__ripple scene__ripple--1"></view>
+      <view class="water-ripple scene__ripple scene__ripple--2"></view>
+      <view class="water-ripple scene__ripple scene__ripple--3"></view>
+      <view class="bubble scene__bubble scene__bubble--1"></view>
+      <view class="bubble scene__bubble scene__bubble--2"></view>
+      <view class="bubble scene__bubble scene__bubble--3"></view>
+      <view class="sparkle scene__sparkle scene__sparkle--1 anim-twinkle"></view>
+      <view class="sparkle scene__sparkle scene__sparkle--2 anim-twinkle"></view>
+      <view class="sparkle scene__sparkle scene__sparkle--3 anim-twinkle"></view>
+    </view>
+
+    <!-- 顶部导航：右上角太阳/月亮切换 -->
     <view class="top-bar">
       <text class="top-bar__brand">词落屿</text>
       <theme-toggle />
     </view>
 
-    <!-- 圆形冰山封面（图1素材）+ 品牌标题与氛围句 -->
+    <!-- 居中圆形封面 + 品牌标题与氛围句 -->
     <view class="hero anim-float-up">
       <view class="hero__cover">
         <image
@@ -21,15 +35,13 @@
           <view class="hero__ripple hero__ripple--inner"></view>
           <view class="hero__star hero__star--1 anim-twinkle"></view>
           <view class="hero__star hero__star--2 anim-twinkle"></view>
-          <view class="hero__star hero__star--3 anim-twinkle"></view>
-          <view class="hero__star hero__star--4 anim-twinkle"></view>
         </view>
       </view>
 
       <text class="hero__title">词落屿</text>
       <text class="hero__en">Words on the Isle</text>
       <text class="hero__motto">Words beneath the surface.</text>
-      <text class="hero__motto-cn">每一个单词，都藏着一座小岛。</text>
+      <text class="hero__motto-cn">每一个单词，都藏着一座冰山</text>
 
       <view class="hero__streak">
         <text class="hero__streak-num">{{ streak }}</text>
@@ -37,45 +49,32 @@
       </view>
     </view>
 
-    <view class="stat-row anim-float-up">
-      <view class="stat-card card-shadow">
-        <text class="stat-card__num">{{ todayNewCount }}</text>
-        <text class="stat-card__label">今日新词</text>
-        <text class="stat-card__note" v-if="todayLearned > 0">已学 {{ todayLearned }}</text>
+    <!-- 中间大玻璃单词卡 + 右侧环形进度（真实词库示例词） -->
+    <view class="preview-card card-shadow anim-float-up">
+      <view class="preview-card__body">
+        <text class="preview-card__word">{{ previewWord.word }}</text>
+        <text class="preview-card__phonetic" v-if="previewWord.phonetic">{{ previewWord.phonetic }}</text>
+        <text class="preview-card__meaning">{{ previewWord.meaning }}</text>
+        <text class="preview-card__example" v-if="previewWord.example">{{ previewWord.example }}</text>
       </view>
-      <view class="stat-card card-shadow">
-        <text class="stat-card__num">{{ dueCount }}</text>
-        <text class="stat-card__label">待复习</text>
-      </view>
-      <view class="stat-card card-shadow">
-        <text class="stat-card__num">{{ masteredCount }}</text>
-        <text class="stat-card__label">已掌握</text>
-      </view>
-    </view>
-
-    <view class="index-page__section anim-float-up">
-      <text class="section-title">小岛进度</text>
-      <view class="plan-card card-shadow">
-        <text class="plan-card__line" v-if="hasPlan">今日计划：{{ planNewCount }} 个新词 · {{ planReviewCount }} 个复习词</text>
-        <text class="plan-card__line" v-else>今天没有待学内容，明天再来吧</text>
-        <text class="plan-card__note">先学新词，再复习到期旧词，答错的词明日重现</text>
-        <view class="isle-progress">
-          <view class="isle-progress__track">
-            <view class="isle-progress__fill" :style="{ width: islePercent + '%' }"></view>
-          </view>
-          <text class="isle-progress__label">已点亮 {{ masteredCount }} / {{ vocabTotal }} 座词岛</text>
+      <view class="preview-card__ring" :style="{ backgroundImage: ringGradient }">
+        <view class="preview-card__ring-inner">
+          <text class="preview-card__ring-num">{{ islePercent }}<text class="preview-card__ring-unit">%</text></text>
+          <text class="preview-card__ring-label">已点亮</text>
         </view>
       </view>
     </view>
 
-    <view class="index-page__footer">
+    <!-- 底部开始学习按钮 + 今日进度 -->
+    <view class="index-page__footer anim-float-up">
       <button
         class="btn-primary"
         :class="{ 'btn-primary--disabled': !hasPlan }"
         :disabled="!hasPlan"
         hover-class="btn-primary--active"
         @click="startStudy"
-      >{{ hasPlan ? '开始今日学习' : '今日已完成' }}</button>
+      >{{ hasPlan ? '开始学习' : '今日已完成' }}</button>
+      <text class="footer-progress">今日 {{ todayNewCount }} 新词 · {{ dueCount }} 待复习 · 已掌握 {{ masteredCount }} / {{ vocabTotal }}</text>
     </view>
   </view>
 </template>
@@ -135,6 +134,20 @@ const islePercent = computed(() => {
   return vocabTotal ? Math.min(100, Math.round((masteredCount.value / vocabTotal) * 100)) : 0
 })
 
+// 环形进度渐变（0–360deg，完整字符串避免小程序行内变量兼容问题）
+const ringGradient = computed(() => {
+  const deg = Math.round((islePercent.value / 100) * 360)
+  return `conic-gradient(from -90deg, var(--accent) 0deg, var(--accent) ${deg}deg, var(--ring-track) ${deg}deg, var(--ring-track) 360deg)`
+})
+
+// 大玻璃卡展示真实词库示例词（今日首个待学词，若无则取词库首词）
+const previewWord = computed(() => {
+  return currentPlan.value.newWords[0]
+    || currentPlan.value.reviewWords[0]
+    || vocab[0]
+    || { word: 'balance', phonetic: '', meaning: '', example: '' }
+})
+
 function refresh() {
   progressMap.value = repository.getAllProgress() || {}
   records.value = repository.getAllRecords() || []
@@ -160,6 +173,110 @@ function startStudy() {
   display: flex;
   flex-direction: column;
   gap: var(--space-section);
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+/* 背景装饰层：不遮挡内容 */
+.scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.scene__glow {
+  position: absolute;
+  left: 50%;
+  top: 120px;
+  width: 320px;
+  height: 320px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--bg-tint-soft) 0%, transparent 70%);
+}
+
+.scene__ripple {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.scene__ripple--1 {
+  width: 130%;
+  height: 76px;
+  bottom: 46px;
+  opacity: 0.85;
+  animation: wave-drift 13s ease-in-out infinite;
+}
+
+.scene__ripple--2 {
+  width: 150%;
+  height: 96px;
+  bottom: 18px;
+  opacity: 0.55;
+  animation: wave-drift 17s ease-in-out infinite reverse;
+}
+
+.scene__ripple--3 {
+  width: 110%;
+  height: 56px;
+  bottom: 78px;
+  opacity: 0.45;
+  animation: wave-drift 11s ease-in-out infinite;
+}
+
+.scene__bubble--1 {
+  width: 18px;
+  height: 18px;
+  left: 11%;
+  top: 34%;
+  animation-delay: 0s;
+}
+
+.scene__bubble--2 {
+  width: 10px;
+  height: 10px;
+  right: 13%;
+  top: 26%;
+  animation-delay: 1.5s;
+}
+
+.scene__bubble--3 {
+  width: 14px;
+  height: 14px;
+  right: 16%;
+  bottom: 24%;
+  animation-delay: 3s;
+}
+
+.scene__sparkle--1 {
+  left: 16%;
+  top: 22%;
+  animation-delay: 0s;
+}
+
+.scene__sparkle--2 {
+  right: 17%;
+  top: 40%;
+  animation-delay: 1s;
+}
+
+.scene__sparkle--3 {
+  left: 24%;
+  bottom: 28%;
+  animation-delay: 1.8s;
+}
+
+.top-bar,
+.hero,
+.preview-card,
+.index-page__footer {
+  position: relative;
+  z-index: 1;
 }
 
 .top-bar {
@@ -180,13 +297,13 @@ function startStudy() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 4px;
+  padding-top: 6px;
   text-align: center;
 }
 
 .hero__cover {
-  width: 188px;
-  height: 188px;
+  width: 104px;
+  height: 104px;
   border-radius: 50%;
   overflow: hidden;
   box-shadow: var(--shadow-card), var(--glow);
@@ -212,27 +329,13 @@ function startStudy() {
   left: 50%;
   top: 50%;
   border-radius: 50%;
-  border: 1px solid var(--ripple-line);
+  border: 1px solid var(--water-line);
   transform: translate(-50%, -50%);
 }
 
-.hero__ripple--outer {
-  width: 132px;
-  height: 132px;
-  opacity: 0.55;
-}
-
-.hero__ripple--mid {
-  width: 92px;
-  height: 92px;
-  opacity: 0.7;
-}
-
-.hero__ripple--inner {
-  width: 52px;
-  height: 52px;
-  opacity: 0.9;
-}
+.hero__ripple--outer { width: 76px; height: 76px; opacity: 0.55; }
+.hero__ripple--mid { width: 52px; height: 52px; opacity: 0.7; }
+.hero__ripple--inner { width: 28px; height: 28px; opacity: 0.9; }
 
 .hero__star {
   position: absolute;
@@ -241,40 +344,11 @@ function startStudy() {
   box-shadow: var(--glow);
 }
 
-.hero__star--1 {
-  width: 6px;
-  height: 6px;
-  left: 38px;
-  top: 46px;
-  animation-delay: 0s;
-}
-
-.hero__star--2 {
-  width: 4px;
-  height: 4px;
-  right: 42px;
-  top: 62px;
-  animation-delay: 0.6s;
-}
-
-.hero__star--3 {
-  width: 5px;
-  height: 5px;
-  left: 58px;
-  bottom: 44px;
-  animation-delay: 1.2s;
-}
-
-.hero__star--4 {
-  width: 3px;
-  height: 3px;
-  right: 56px;
-  bottom: 50px;
-  animation-delay: 1.8s;
-}
+.hero__star--1 { width: 5px; height: 5px; left: 20px; top: 24px; }
+.hero__star--2 { width: 4px; height: 4px; right: 22px; bottom: 28px; animation-delay: 1s; }
 
 .hero__title {
-  margin-top: 20px;
+  margin-top: 18px;
   font-size: 28px;
   font-weight: 500;
   color: var(--text-primary);
@@ -283,32 +357,32 @@ function startStudy() {
 }
 
 .hero__en {
-  margin-top: 6px;
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: 11px;
   font-weight: 400;
   color: var(--accent-deep);
-  letter-spacing: 1.5px;
+  letter-spacing: 2px;
 }
 
 .hero__motto {
-  margin-top: 10px;
-  font-size: 13px;
+  margin-top: 12px;
+  font-size: 15px;
   font-weight: 400;
-  color: var(--text-secondary);
-  letter-spacing: 0.4px;
+  color: var(--text-primary);
+  letter-spacing: 0.3px;
 }
 
 .hero__motto-cn {
   margin-top: 4px;
   font-size: 12px;
   font-weight: 400;
-  color: var(--text-hint);
+  color: var(--text-secondary);
   letter-spacing: 0.5px;
 }
 
 .hero__streak {
   margin-top: 16px;
-  padding: 6px 16px;
+  padding: 5px 15px;
   background: var(--bg-tint);
   border: 0.5px solid var(--glass-border);
   border-radius: var(--radius-pill);
@@ -318,7 +392,7 @@ function startStudy() {
 }
 
 .hero__streak-num {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 500;
   color: var(--accent-deep);
   line-height: 1.2;
@@ -330,124 +404,118 @@ function startStudy() {
   color: var(--text-secondary);
 }
 
-.stat-row {
+/* 中间大玻璃单词卡 + 右侧环形进度 */
+.preview-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  border: 0.5px solid var(--glass-border);
+  padding: 28px 22px;
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 14px;
+  min-height: 154px;
 }
 
-.stat-card {
+.preview-card__body {
   flex: 1;
   min-width: 0;
-  background: var(--bg-card);
-  border-radius: var(--radius-card);
-  border: 0.5px solid var(--glass-border);
-  padding: 16px 12px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 6px;
 }
 
-.stat-card__num {
-  font-size: 24px;
-  font-weight: 500;
-  color: var(--accent-deep);
-  line-height: 1.3;
-}
-
-.stat-card__label {
-  margin-top: 6px;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--text-primary);
-}
-
-.stat-card__note {
-  margin-top: 2px;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--text-hint);
-}
-
-.index-page__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-gap);
-}
-
-.section-title {
-  font-size: 16px;
+.preview-card__word {
+  font-size: 32px;
   font-weight: 500;
   color: var(--text-primary);
+  line-height: 1.25;
+  word-break: break-word;
 }
 
-.plan-card {
-  background: var(--bg-card);
-  border-radius: var(--radius-card);
-  border: 0.5px solid var(--glass-border);
-  padding: var(--space-card);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.plan-card__line {
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--text-primary);
-}
-
-.plan-card__note {
-  font-size: 12px;
+.preview-card__phonetic {
+  font-size: 13px;
   font-weight: 400;
   color: var(--text-secondary);
 }
 
-.isle-progress {
-  margin-top: 10px;
+.preview-card__meaning {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.preview-card__example {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.preview-card__ring {
+  flex: none;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background-color: var(--ring-track); /* 兜底：不支持 conic-gradient 时显示完整浅环 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glow);
+}
+
+.preview-card__ring-inner {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--bg-card-strong);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
 }
 
-.isle-progress__track {
-  width: 100%;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-tint);
-  overflow: hidden;
+.preview-card__ring-num {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--accent-deep);
+  line-height: 1.2;
 }
 
-.isle-progress__fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  box-shadow: var(--glow);
-  transition: width var(--motion-normal) ease;
-}
-
-.isle-progress__label {
+.preview-card__ring-unit {
   font-size: 11px;
+  font-weight: 400;
+}
+
+.preview-card__ring-label {
+  font-size: 10px;
   font-weight: 400;
   color: var(--text-hint);
 }
 
+/* 底部开始学习按钮 + 今日进度 */
 .index-page__footer {
-  margin-top: auto;
-  padding-top: 12px;
-  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 24px;
 }
 
 .btn-primary {
-  width: 100%;
-  height: 48px;
-  line-height: 48px;
-  padding: 0 20px;
+  width: 220px;
+  height: 52px;
+  line-height: 52px;
+  padding: 0 28px;
   background: var(--accent);
   color: var(--text-on-accent);
   border: none;
   border-radius: var(--radius-btn);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
+  letter-spacing: 1px;
   box-shadow: var(--shadow-card);
   transition: background var(--motion-fast) ease;
 }
@@ -464,5 +532,12 @@ function startStudy() {
   background: var(--bg-tint);
   color: var(--text-hint);
   box-shadow: none;
+}
+
+.footer-progress {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-hint);
+  letter-spacing: 0.3px;
 }
 </style>

@@ -1,61 +1,64 @@
 /* ============================================================
- * 词落屿 · 双主题设计令牌
- *   浅色：通透玻璃风（淡蓝白水面 + 半透明白卡 + 轻雾蓝阴影）
- *   深色：深夜冰湖（深灰蓝非纯黑 + 半透明深蓝卡 + 浅冰蓝柔光）
- * 切换：html[data-theme="light"|"dark"]（H5）/ .theme-light|.theme-dark（小程序与页面根）
+ * 词落屿 · 双主题玻璃风设计令牌
+ *   浅色：淡蓝白通透玻璃 + 水面波纹（参考图2）
+ *   深色：深夜冰湖发光玻璃（参考图3，深灰蓝非纯黑）
+ * 切换：html[data-theme="light"|"dark"]（H5）/ .theme-light|.theme-dark（小程序页面根）
  * 权威定义见本文件，ui-spec.md §1 与之一致。
  * ============================================================ */
 
 /* ---------- 通用（与主题无关）---------- */
 :root {
   --radius-card: 20px;       /* 16–20px */
-  --radius-btn: 14px;
+  --radius-btn: 999px;       /* 开始学习胶囊 */
   --radius-pill: 999px;
 
   --space-page: 20px;        /* 页面左右边距 */
   --space-card: 20px;        /* 卡片内边距 */
   --space-gap: 14px;         /* 卡片间距 */
-  --space-section: 28px;     /* 区块间距 */
+  --space-section: 26px;     /* 区块间距 */
 
-  --motion-fast: 0.25s;      /* 200–300ms */
+  --motion-fast: 0.24s;      /* 200–300ms */
   --motion-normal: 0.28s;
 
   --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
 }
 
-/* ---------- 浅色 · 通透玻璃风（首次访问默认）---------- */
+/* ---------- 浅色 · 通透玻璃风（首次访问默认，参考图2）---------- */
 :root,
 page,
 .theme-light {
   --bg-page: #EEF5FC;                       /* 淡蓝白水面 */
-  --bg-card: rgba(255, 255, 255, 0.72);     /* 半透明白玻璃 */
-  --bg-card-strong: rgba(255, 255, 255, 0.9);
+  --bg-sky: #F5F9FE;                        /* 上方雾光 */
+  --bg-card: rgba(255, 255, 255, 0.80);     /* 通透但不发虚的玻璃卡 */
+  --bg-card-strong: rgba(255, 255, 255, 0.94);
   --bg-tint: rgba(127, 179, 232, 0.15);     /* 浅雾蓝强调底 */
-  --bg-tint-soft: rgba(127, 179, 232, 0.08);/* 更浅柔和底 */
-  --glass-blur: blur(16px);
-  --glass-border: rgba(255, 255, 255, 0.75);
+  --bg-tint-soft: rgba(127, 179, 232, 0.08);
+  --glass-blur: blur(12px);                 /* 轻微模糊，保证文字清晰 */
+  --glass-border: rgba(255, 255, 255, 0.90);/* 玻璃高光边 */
 
   --accent: #7FB3E8;                        /* 雾蓝：主色、按钮、进度、正确态 */
   --accent-deep: #5C98D6;                   /* 雾蓝加深：按下、强调数字 */
   --accent-cyan: #A6CDF2;                   /* 浅雾蓝：辅助强调、图表次色 */
   --accent-soft: #BBDDF7;                   /* 点缀色（少量） */
 
-  --text-primary: #2C3E50;                  /* 深海蓝灰，非纯黑 */
-  --text-secondary: #5E7288;                /* 次要文字 */
-  --text-hint: #8FA2B8;                     /* 提示/占位 */
-  --text-on-accent: #1A3045;                /* 雾蓝按钮上的深蓝灰字，对比清晰 */
+  --text-primary: #2C3E50;                  /* 深海蓝灰，清晰不发虚 */
+  --text-secondary: #5E7288;
+  --text-hint: #8FA2B8;
+  --text-on-accent: #1A3045;                /* 雾蓝按钮上的深蓝灰字 */
 
   --success: #6AA4DE;
-  --danger: #C97B70;                        /* 低饱和柔珊瑚，不刺眼 */
+  --danger: #C97B70;                        /* 低饱和柔珊瑚 */
   --danger-bg: rgba(201, 123, 112, 0.14);
-  --border: rgba(127, 179, 232, 0.24);      /* 细分割线 */
+  --border: rgba(127, 179, 232, 0.22);
 
-  --shadow-card: 0 8px 28px rgba(127, 179, 232, 0.18); /* 柔和偏蓝，不厚重 */
-  --glow: none;                             /* 浅色不加柔光 */
-  --cover-ring: rgba(255, 255, 255, 0.85);
-  --ripple-line: rgba(255, 255, 255, 0.85);
+  --shadow-card: 0 8px 26px rgba(127, 179, 232, 0.16); /* 柔和偏蓝，不厚重 */
+  --glow: none;
+  --ring-track: rgba(127, 179, 232, 0.22);
+  --water-line: rgba(255, 255, 255, 0.85);  /* 水面波纹高光 */
+  --water-line-soft: rgba(127, 179, 232, 0.18);
+  --bubble: rgba(255, 255, 255, 0.55);
   --star-color: #FFFFFF;
-  --wave-color: #BBDDF7;
+  --cover-ring: rgba(255, 255, 255, 0.92);
   --nav-bg: #EEF5FC;
   --nav-fg: #000000;
   --tabbar-bg: #FFFFFF;
@@ -64,21 +67,22 @@ page,
   --tabbar-border: white;
 }
 
-/* ---------- 深色 · 深夜冰湖 ---------- */
+/* ---------- 深色 · 深夜冰湖（参考图3，不纯黑）---------- */
 html[data-theme="dark"],
 .theme-dark {
-  --bg-page: #14202E;                       /* 深灰蓝，禁止纯黑 */
-  --bg-card: rgba(30, 46, 66, 0.72);        /* 半透明深蓝玻璃 */
-  --bg-card-strong: rgba(34, 52, 74, 0.9);
+  --bg-page: #142131;                       /* 深灰蓝湖面，禁止纯黑 */
+  --bg-sky: #1B2C42;
+  --bg-card: rgba(34, 54, 78, 0.72);        /* 半透明深蓝玻璃 */
+  --bg-card-strong: rgba(38, 60, 86, 0.92);
   --bg-tint: rgba(166, 205, 242, 0.14);
   --bg-tint-soft: rgba(166, 205, 242, 0.08);
-  --glass-blur: blur(16px);
-  --glass-border: rgba(166, 205, 242, 0.18);
+  --glass-blur: blur(14px);
+  --glass-border: rgba(166, 205, 242, 0.28);/* 冰蓝发光描边 */
 
-  --accent: #A6CDF2;                        /* 浅冰蓝：主色 */
+  --accent: #A6CDF2;                        /* 浅冰蓝主色 */
   --accent-deep: #C6E2FA;                   /* 更亮浅冰蓝：强调数字 */
   --accent-cyan: #8FC2EE;
-  --accent-soft: #4E779F;                   /* 低饱和次级图形 */
+  --accent-soft: #4E779F;
 
   --text-primary: #EAF3FC;                  /* 浅冰白，清晰可读 */
   --text-secondary: #A8BDD2;
@@ -90,15 +94,17 @@ html[data-theme="dark"],
   --danger-bg: rgba(227, 163, 154, 0.16);
   --border: rgba(166, 205, 242, 0.18);
 
-  --shadow-card: 0 10px 32px rgba(6, 14, 24, 0.48);
-  --glow: 0 0 16px rgba(166, 205, 242, 0.28); /* 星光/进度条少量柔光 */
-  --cover-ring: rgba(166, 205, 242, 0.35);
-  --ripple-line: rgba(166, 205, 242, 0.45);
-  --star-color: #D8EEFF;
-  --wave-color: #4E779F;
-  --nav-bg: #14202E;
+  --shadow-card: 0 8px 28px rgba(8, 20, 36, 0.38), 0 0 18px rgba(166, 205, 242, 0.12); /* 柔和偏蓝 + 微光 */
+  --glow: 0 0 14px rgba(166, 205, 242, 0.32); /* 星光 / 进度条少量柔光 */
+  --ring-track: rgba(166, 205, 242, 0.20);
+  --water-line: rgba(166, 205, 242, 0.28);
+  --water-line-soft: rgba(166, 205, 242, 0.10);
+  --bubble: rgba(166, 205, 242, 0.18);
+  --star-color: #E4F4FF;
+  --cover-ring: rgba(166, 205, 242, 0.42);
+  --nav-bg: #142131;
   --nav-fg: #FFFFFF;
-  --tabbar-bg: #1B2A3C;
+  --tabbar-bg: #1B2C40;
   --tabbar-color: #7C94AC;
   --tabbar-selected: #A6CDF2;
   --tabbar-border: black;
