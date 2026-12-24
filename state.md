@@ -105,7 +105,7 @@
 | `main` | `05f744e` | docs: update state.md with Wave 3 completion and H5 publish |
 | `main` | `8e29e01` | feat: rename to 词落屿, apply ice-blue theme, tabbar icons and motion（Wave 4） |
 | `main` | `614d5b4` | docs: update state.md with Wave 4 rename/theme records |
-| `main` | `feat: unify copy, dual-theme glass UI, cover asset and flip card`（Wave 5，见下条回写） | 文案统一 + 双主题玻璃风 + 封面素材 + 单词卡翻面 + 双主题图标 + 文档同步 |
+| `main` | `c62e3fb` | feat: unify copy to 词落屿, dual-theme glass UI, cover asset and flip card（Wave 5） |
 
 ## 6. Worktree 记录
 
