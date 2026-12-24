@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-24 23:24 (GMT+8)　当前分支：`main`
+更新时间：2026-12-24 23:33 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -29,9 +29,9 @@
 | M0 文档与契约 | `main` | 主仓 | ✅ 已完成 | 总控 |
 | M1 脚手架与设计系统 | `feat/scaffold` | `D:\english-vocab-wt\scaffold` | ✅ 已合并 | scaffold-agent |
 | M2 词库与算法引擎 | `feat/data-engine` | `D:\english-vocab-wt\data-engine` | ✅ 已合并 | data-engine-agent |
-| M3 持久化层 | `feat/storage-sync` | `D:\english-vocab-wt\storage-sync` | ⏳ Wave 2 | 模块 Agent |
-| M4 页面与闭环 UI | `feat/pages-ui` | `D:\english-vocab-wt\pages-ui` | ⏳ Wave 2 | 模块 Agent |
-| M5 双入口与发布 | `main` | 主仓 | ⏳ 待启动 | 总控 |
+| M3 持久化层 | `feat/storage-sync` | `D:\english-vocab-wt\storage-sync` | ✅ 已合并 | storage-agent |
+| M4 页面与闭环 UI | `feat/pages-ui` | `D:\english-vocab-wt\pages-ui` | ✅ 已合并 | pages-ui-agent |
+| M5 双入口与发布 | `main` | 主仓 | ⏳ Wave 3 | 总控 |
 | 加分：调研 + UI 参考 | `docs/research` | `D:\english-vocab-wt\docs-research` | ✅ 已合并 | research-agent |
 
 ## 4. 执行波次
@@ -43,8 +43,12 @@
   2. `feat/data-engine` → `358d967`：`src/data/vocab.json` 331 条 CET-4/通用高频词（cet4 207 / gaokao 50 / core 74）、`engine/srs.js`、`session.js`、`scripts/validate-vocab.mjs`、`scripts/test-engine.mjs`；词库校验通过、6 组单测全通过。
   3. `feat/scaffold` → `226b976`：uni-app(Vue3+Vite) 骨架、`vite.config.js`(`base:'./'`)、`manifest.json`(H5 hash)、6 路由+4 tabBar、`styles/tokens.css` 逐字落地、`.gitignore` 与 `project.config.json` 适配 `dist/dev/mp-weixin`。
   - 合并提交：`35aff87`（research）、`e0589ae`（data-engine）、`90862af`（scaffold）。
-- **Wave 2（下一步）**：从 `main` 拉出 `feat/storage-sync` 与 `feat/pages-ui` 两条并行 worktree。
-- **Wave 3**：合并回 `main` → M5 双端构建 / 体验版上传 / 公开 H5 发布 / 全量验收。
+- **Wave 2（已完成，2 条并行 worktree 均 --no-ff 合并回 main）**：
+  1. `feat/storage-sync` → `8b06516`：`src/storage/adapter.js`、`repository.js`、`cloudSync.js`（默认关、静默降级）+ `scripts/test-storage.mjs`（8/8 通过）。
+  2. `feat/pages-ui` → `258de34`：6 页面 + 5 组件 + 2 工具，落地新词→复习→结算闭环、逐词计时、记录明细按天回看、近 7 天柱状图 + 近 28 天热力图、云同步开关。
+  - 合并提交：`03d3a30`（storage-sync）、`e91d968`（pages-ui）。
+  - 集成校验：词库 331 条通过、engine 6/6、storage 8/8、39 处相对 import 零缺失。
+- **Wave 3（下一步）**：迁移收尾（清理旧 `miniprogram/` 模板页面、精简 `cloudfunctions/`）→ M5 双端构建 / 公开 H5 发布 / 全量验收。
 
 ## 5. Commit 索引
 
@@ -58,6 +62,11 @@
 | `main` | `e0589ae` | merge: integrate feat/data-engine into main (Wave 1) |
 | `feat/scaffold` | `226b976` | build: scaffold uni-app Vue3+Vite with dual-end config and design tokens |
 | `main` | `90862af` | merge: integrate feat/scaffold into main (Wave 1) |
+| `main` | `caaaa8d` | docs: update state.md after Wave 1 merge |
+| `feat/storage-sync` | `8b06516` | feat: add reliable local storage repository and optional cloud sync stub |
+| `main` | `03d3a30` | merge: integrate feat/storage-sync into main (Wave 2) |
+| `feat/pages-ui` | `258de34` | feat: implement study loop, records and stats pages |
+| `main` | `e91d968` | merge: integrate feat/pages-ui into main (Wave 2) |
 
 ## 6. Worktree 记录
 
@@ -66,10 +75,12 @@
 | `docs/research` | `D:\english-vocab-wt\docs-research` | Wave 1 | `35aff87` |
 | `feat/data-engine` | `D:\english-vocab-wt\data-engine` | Wave 1 | `e0589ae` |
 | `feat/scaffold` | `D:\english-vocab-wt\scaffold` | Wave 1 | `90862af` |
+| `feat/storage-sync` | `D:\english-vocab-wt\storage-sync` | Wave 2 | `03d3a30` |
+| `feat/pages-ui` | `D:\english-vocab-wt\pages-ui` | Wave 2 | `e91d968` |
 
 ## 7. 下一步
 
-启动 Wave 2：从 `main` 拉出 `feat/storage-sync`（M3 本地持久化 + 云同步预留开关）与 `feat/pages-ui`（M4 六大页面与学习闭环 UI）两条并行 worktree；完成后回写本文件并给出 commit 信息。
+Wave 3：迁移收尾（删除旧 `miniprogram/` 模板页面、精简 `cloudfunctions/` 为可选云同步占位）→ 构建 H5（base:'./'）→ 通过「发布为应用」生成公开 H5 链接 → 微信开发者工具指向 `dist/dev/mp-weixin` 上传体验版 → 全量验收并回写本文件。
 
 ## 8. 风险与备注
 
