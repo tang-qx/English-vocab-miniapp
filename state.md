@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-24 23:33 (GMT+8)　当前分支：`main`
+更新时间：2026-12-24 23:56 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -31,7 +31,7 @@
 | M2 词库与算法引擎 | `feat/data-engine` | `D:\english-vocab-wt\data-engine` | ✅ 已合并 | data-engine-agent |
 | M3 持久化层 | `feat/storage-sync` | `D:\english-vocab-wt\storage-sync` | ✅ 已合并 | storage-agent |
 | M4 页面与闭环 UI | `feat/pages-ui` | `D:\english-vocab-wt\pages-ui` | ✅ 已合并 | pages-ui-agent |
-| M5 双入口与发布 | `main` | 主仓 | ⏳ Wave 3 | 总控 |
+| M5 双入口与发布 | `main` | 主仓 | ✅ H5 已发布 / 小程序待体验版上传 | 总控 |
 | 加分：调研 + UI 参考 | `docs/research` | `D:\english-vocab-wt\docs-research` | ✅ 已合并 | research-agent |
 
 ## 4. 执行波次
@@ -48,7 +48,23 @@
   2. `feat/pages-ui` → `258de34`：6 页面 + 5 组件 + 2 工具，落地新词→复习→结算闭环、逐词计时、记录明细按天回看、近 7 天柱状图 + 近 28 天热力图、云同步开关。
   - 合并提交：`03d3a30`（storage-sync）、`e91d968`（pages-ui）。
   - 集成校验：词库 331 条通过、engine 6/6、storage 8/8、39 处相对 import 零缺失。
-- **Wave 3（下一步）**：迁移收尾（清理旧 `miniprogram/` 模板页面、精简 `cloudfunctions/`）→ M5 双端构建 / 公开 H5 发布 / 全量验收。
+- **Wave 3（已完成）**：
+  - 迁移收尾（`80c2168`）：删除旧 `miniprogram/` 原生模板与 `uploadCloudFunction.sh`，精简 `cloudfunctions/` 为 `syncData` 可选云同步占位。
+  - 双端构建验证通过：`npm run build:h5` → `dist/build/h5`（引用 `./assets/` 相对路径）；`uni build -p mp-weixin` → `dist/build/mp-weixin`（6 页面 + 4 tabBar）。
+  - 公开 H5 主入口已发布：「发布为应用」生成分享链接 `https://ciguang-vocab-44077.app.workbuddy.host/?sharecode=ULIY2Q4HRU`（`verified: true`）。
+  - 小程序体验版：需用微信开发者工具导入 `dist/build/mp-weixin`（或 `dist/dev/mp-weixin`）上传并添加体验成员，由用户操作。
+
+## 9. 全量验收核对
+
+| 要求 | 状态 |
+|---|---|
+| 双入口（小程序体验版 + 公开 H5） | ✅ H5 已上线；小程序产物已构建，待上传体验版 |
+| 真实学习记录（时间/内容/结果/耗时 + 按天回看） | ✅ `records` 页 + `repository` + 明细字段 |
+| 独立 JSON 词库 300+（音标/释义/例句） | ✅ 331 条，校验通过 |
+| 学习闭环（新词→复习→结算） | ✅ index/study/result 三页串联 |
+| 间隔重复 1/2/4/7/15 + 答错次日重现 | ✅ `srs.js` + 6 组单测 |
+| 本地持久化独立可靠 + 云同步可选降级 | ✅ `adapter/repository/cloudSync` + 8 组单测 |
+| 加分项（3 方法调研/使用痕迹/柱状+热力图/3 UI 参考/4 文档/清晰提交/worktree） | ✅ 全部落地 |
 
 ## 5. Commit 索引
 
@@ -67,6 +83,8 @@
 | `main` | `03d3a30` | merge: integrate feat/storage-sync into main (Wave 2) |
 | `feat/pages-ui` | `258de34` | feat: implement study loop, records and stats pages |
 | `main` | `e91d968` | merge: integrate feat/pages-ui into main (Wave 2) |
+| `main` | `1ee8305` | docs: update state.md after Wave 2 merge |
+| `main` | `80c2168` | chore: migrate to uni-app single repo, remove legacy template and simplify cloudfunctions |
 
 ## 6. Worktree 记录
 
@@ -80,7 +98,8 @@
 
 ## 7. 下一步
 
-Wave 3：迁移收尾（删除旧 `miniprogram/` 模板页面、精简 `cloudfunctions/` 为可选云同步占位）→ 构建 H5（base:'./'）→ 通过「发布为应用」生成公开 H5 链接 → 微信开发者工具指向 `dist/dev/mp-weixin` 上传体验版 → 全量验收并回写本文件。
+- 小程序体验版：用微信开发者工具导入 `dist/build/mp-weixin`（appid `wx4cbfcac5315dc680`）上传体验版并添加体验成员；如需 H5 内容更新，改完代码后 `npm run build:h5` 再重新「发布为应用」（会覆盖同一链接）。
+- 可选：确认后 `git push` 同步到 GitHub；云同步云函数 `cloudfunctions/syncData` 已占位，后续可按需打通。
 
 ## 8. 风险与备注
 
