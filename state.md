@@ -125,7 +125,7 @@
 | `main` | `3bf1438` | docs: update state.md with Wave 5 dual-theme records |
 | `main` | `51315ac` | feat: refactor home to reference layout, polish dual-theme glass, unify iceberg copy（Wave 6） |
 | `main` | `a2a290c` | docs: update state.md with Wave 6 records |
-| `main` | `fix: restore tabbar icons, remove duplicate title, align reference layout and unify CET-4 vocab`（Wave 7） |
+| `main` | `59e9f7e` | fix: restore tabbar icons, remove duplicate title, align reference layout and unify CET-4 vocab（Wave 7） |
 
 ## 6. Worktree 记录
 
