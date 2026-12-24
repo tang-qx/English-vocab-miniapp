@@ -1,0 +1,37 @@
+:root {
+  /* 背景 */
+  --bg-page: #FAF9F5;        /* 暖白页面底色 */
+  --bg-card: #FFFFFF;        /* 卡片纯白 */
+  --bg-tint: #EAF3EF;        /* 浅墨绿强调底 */
+  --bg-tint-soft: #F3F7F5;   /* 更浅的柔和底 */
+
+  /* 强调色 */
+  --accent: #2E6B5E;         /* 柔和墨绿：主按钮、进度、正确态 */
+  --accent-cyan: #5BA89A;    /* 青色：辅助强调、图表次色 */
+  --accent-soft: #9CC7BD;    /* 浅青：次级图形、未激活 */
+
+  /* 文字 */
+  --text-primary: #26332F;   /* 主文字（深墨灰，非纯黑） */
+  --text-secondary: #6B7A74; /* 次要文字 */
+  --text-hint: #9AA6A0;      /* 提示/占位 */
+  --text-on-accent: #FFFFFF; /* 强调色上的文字 */
+
+  /* 语义 */
+  --success: #2E6B5E;        /* 答对 */
+  --danger: #C86B5B;         /* 答错（柔和陶土，不刺眼） */
+  --border: #E8E6DF;         /* 细分割线 */
+
+  /* 圆角 */
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --radius-pill: 999px;
+
+  /* 留白 */
+  --space-page: 20px;        /* 页面左右边距 */
+  --space-card: 20px;        /* 卡片内边距 */
+  --space-gap: 14px;         /* 卡片间距 */
+  --space-section: 28px;     /* 区块间距 */
+
+  /* 字体 */
+  --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}

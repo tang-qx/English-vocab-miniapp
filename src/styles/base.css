@@ -1,0 +1,54 @@
+/* 全局基础样式：基于 ui-spec.md §1 设计令牌 */
+/* 微信小程序 WXSS 不支持 :root，故在 page 节点镜像一份令牌保证双端继承；权威定义见 tokens.css */
+page {
+  --bg-page: #FAF9F5;
+  --bg-card: #FFFFFF;
+  --bg-tint: #EAF3EF;
+  --bg-tint-soft: #F3F7F5;
+  --accent: #2E6B5E;
+  --accent-cyan: #5BA89A;
+  --accent-soft: #9CC7BD;
+  --text-primary: #26332F;
+  --text-secondary: #6B7A74;
+  --text-hint: #9AA6A0;
+  --text-on-accent: #FFFFFF;
+  --success: #2E6B5E;
+  --danger: #C86B5B;
+  --border: #E8E6DF;
+  --radius-card: 16px;
+  --radius-btn: 12px;
+  --radius-pill: 999px;
+  --space-page: 20px;
+  --space-card: 20px;
+  --space-gap: 14px;
+  --space-section: 28px;
+  --font-system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+page,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-system);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
