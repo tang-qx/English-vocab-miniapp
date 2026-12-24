@@ -1,26 +1,27 @@
 <template>
   <view class="page index-page" :class="themeClass">
-    <!-- 背景层：淡蓝白水面波纹 + 少量气泡与星光（纯 CSS，双端兼容） -->
+    <!-- 背景层：淡蓝白水面 + 极淡波纹 / 少量气泡星光（纯 CSS，双端兼容） -->
     <view class="scene" aria-hidden="true">
-      <view class="scene__glow"></view>
-      <view class="water-ripple scene__ripple scene__ripple--1"></view>
-      <view class="water-ripple scene__ripple scene__ripple--2"></view>
-      <view class="water-ripple scene__ripple scene__ripple--3"></view>
-      <view class="bubble scene__bubble scene__bubble--1"></view>
-      <view class="bubble scene__bubble scene__bubble--2"></view>
-      <view class="bubble scene__bubble scene__bubble--3"></view>
-      <view class="sparkle scene__sparkle scene__sparkle--1 anim-twinkle"></view>
-      <view class="sparkle scene__sparkle scene__sparkle--2 anim-twinkle"></view>
-      <view class="sparkle scene__sparkle scene__sparkle--3 anim-twinkle"></view>
+      <view class="scene__sky"></view>
+      <view class="scene__water"></view>
+      <view class="scene__moon"></view>
+      <view class="scene__wave scene__wave--1"></view>
+      <view class="scene__wave scene__wave--2"></view>
+      <view class="scene__wave scene__wave--3"></view>
+      <view class="scene__bubble scene__bubble--1"></view>
+      <view class="scene__bubble scene__bubble--2"></view>
+      <view class="scene__bubble scene__bubble--3"></view>
+      <view class="scene__sparkle scene__sparkle--1 anim-twinkle"></view>
+      <view class="scene__sparkle scene__sparkle--2 anim-twinkle"></view>
+      <view class="scene__sparkle scene__sparkle--3 anim-twinkle"></view>
     </view>
 
-    <!-- 顶部导航：右上角太阳/月亮切换 -->
+    <!-- 右上角仅保留主题切换按钮，不重复导航标题 -->
     <view class="top-bar">
-      <text class="top-bar__brand">词落屿</text>
       <theme-toggle />
     </view>
 
-    <!-- 居中圆形封面 + 品牌标题与氛围句 -->
+    <!-- 顶部居中：圆形冰山封面 + 标题与氛围句 -->
     <view class="hero anim-float-up">
       <view class="hero__cover">
         <image
@@ -33,8 +34,6 @@
           <view class="hero__ripple hero__ripple--outer"></view>
           <view class="hero__ripple hero__ripple--mid"></view>
           <view class="hero__ripple hero__ripple--inner"></view>
-          <view class="hero__star hero__star--1 anim-twinkle"></view>
-          <view class="hero__star hero__star--2 anim-twinkle"></view>
         </view>
       </view>
 
@@ -42,18 +41,12 @@
       <text class="hero__en">Words on the Isle</text>
       <text class="hero__motto">Words beneath the surface.</text>
       <text class="hero__motto-cn">每一个单词，都藏着一座冰山</text>
-
-      <view class="hero__streak">
-        <text class="hero__streak-num">{{ streak }}</text>
-        <text class="hero__streak-label">连续学习天 · {{ greeting }}</text>
-      </view>
     </view>
 
-    <!-- 中间大玻璃单词卡 + 右侧环形进度（真实词库示例词） -->
+    <!-- 中间大玻璃单词卡：左侧示例词 + 右侧环形进度 -->
     <view class="preview-card card-shadow anim-float-up">
       <view class="preview-card__body">
         <text class="preview-card__word">{{ previewWord.word }}</text>
-        <text class="preview-card__phonetic" v-if="previewWord.phonetic">{{ previewWord.phonetic }}</text>
         <text class="preview-card__meaning">{{ previewWord.meaning }}</text>
         <text class="preview-card__example" v-if="previewWord.example">{{ previewWord.example }}</text>
       </view>
@@ -65,7 +58,7 @@
       </view>
     </view>
 
-    <!-- 底部开始学习按钮 + 今日进度 -->
+    <!-- 底部：开始学习按钮 + 今日学习记录小玻璃卡 -->
     <view class="index-page__footer anim-float-up">
       <button
         class="btn-primary"
@@ -74,7 +67,28 @@
         hover-class="btn-primary--active"
         @click="startStudy"
       >{{ hasPlan ? '开始学习' : '今日已完成' }}</button>
-      <text class="footer-progress">今日 {{ todayNewCount }} 新词 · {{ dueCount }} 待复习 · 已掌握 {{ masteredCount }} / {{ vocabTotal }}</text>
+
+      <view class="today-card card-shadow">
+        <view class="today-card__head">
+          <text class="today-card__title">今日学习记录</text>
+          <text class="today-card__date">{{ todayLabel }}</text>
+        </view>
+        <view v-if="todayRecords.length" class="today-card__list">
+          <view class="today-card__row" v-for="item in todayRecords.slice(-3)" :key="item.timestamp">
+            <text class="today-card__time">{{ formatTime(item.timestamp) }}</text>
+            <text class="today-card__content">{{ item.content }}</text>
+            <text class="today-card__result" :class="item.result === 'correct' ? 'today-card__result--ok' : 'today-card__result--no'">{{ item.result === 'correct' ? '已掌握' : '待巩固' }}</text>
+          </view>
+        </view>
+        <view v-else class="today-card__empty">
+          <view class="today-card__empty-icon"></view>
+          <text class="today-card__empty-text">今天还没有学习记录，开始第一个词吧</text>
+        </view>
+        <view class="today-card__foot">
+          <text>今日 {{ todayNewCount }} 新词 · {{ dueCount }} 待复习</text>
+          <text>已掌握 {{ masteredCount }} / {{ vocabTotal }}</text>
+        </view>
+      </view>
     </view>
   </view>
 </template>
@@ -87,29 +101,24 @@ import vocab from '../../data/index.js'
 import { isDue, localToday } from '../../engine/srs.js'
 import { planSession } from '../../engine/session.js'
 import * as repository from '../../storage/repository.js'
-import { localNowIso, streakFromRecords } from '../../utils/format.js'
+import { formatTime, localNowIso } from '../../utils/format.js'
 import { setPendingSession } from '../../utils/sessionBus.js'
 import { useTheme } from '../../utils/theme.js'
 
 const { themeClass } = useTheme()
 
-// 正式封面图素材（图1 圆形冰山 WORDS 封面），留空则回退内置 CSS 水面星光
+// 正式封面图素材（图1 圆形冰山 WORDS 封面），留空则回退内置 CSS 水面
 const coverImage = '/static/cover/words-isle.jpg'
 
 const progressMap = ref({})
 const records = ref([])
-const todayLearned = ref(0)
 const today = localToday()
 const vocabTotal = vocab.length
 
-const greeting = computed(() => {
-  const hour = new Date().getHours()
-  if (hour < 11) return '早上好'
-  if (hour < 18) return '下午好'
-  return '晚上好'
+const todayLabel = computed(() => {
+  const parts = today.split('-')
+  return `${Number(parts[1])}月${Number(parts[2])}日`
 })
-
-const streak = computed(() => streakFromRecords(records.value))
 
 const currentPlan = computed(() => planSession({
   vocab,
@@ -118,40 +127,35 @@ const currentPlan = computed(() => planSession({
 }))
 
 const todayNewCount = computed(() => currentPlan.value.newWords.length)
-const planNewCount = computed(() => currentPlan.value.newWords.length)
-const planReviewCount = computed(() => currentPlan.value.reviewWords.length)
-const hasPlan = computed(() => planNewCount.value + planReviewCount.value > 0)
+const hasPlan = computed(() => currentPlan.value.newWords.length + currentPlan.value.reviewWords.length > 0)
 
-const dueCount = computed(() => {
-  return Object.values(progressMap.value).filter((p) => isDue(p, today)).length
-})
+const dueCount = computed(() => Object.values(progressMap.value).filter((p) => isDue(p, today)).length)
+const masteredCount = computed(() => Object.values(progressMap.value).filter((p) => p && p.stage >= 5).length)
+const islePercent = computed(() => vocabTotal ? Math.min(100, Math.round((masteredCount.value / vocabTotal) * 100)) : 0)
 
-const masteredCount = computed(() => {
-  return Object.values(progressMap.value).filter((p) => p && p.stage >= 5).length
-})
-
-const islePercent = computed(() => {
-  return vocabTotal ? Math.min(100, Math.round((masteredCount.value / vocabTotal) * 100)) : 0
-})
-
-// 环形进度渐变（0–360deg，完整字符串避免小程序行内变量兼容问题）
 const ringGradient = computed(() => {
   const deg = Math.round((islePercent.value / 100) * 360)
   return `conic-gradient(from -90deg, var(--accent) 0deg, var(--accent) ${deg}deg, var(--ring-track) ${deg}deg, var(--ring-track) 360deg)`
 })
 
-// 大玻璃卡展示真实词库示例词（今日首个待学词，若无则取词库首词）
+// 首页示例词固定为 balance（优先取词库真实数据，严格对齐参考图文案）
 const previewWord = computed(() => {
-  return currentPlan.value.newWords[0]
-    || currentPlan.value.reviewWords[0]
-    || vocab[0]
-    || { word: 'balance', phonetic: '', meaning: '', example: '' }
+  const entry = vocab.find((w) => w.word === 'balance')
+  if (entry) {
+    return {
+      word: entry.word,
+      meaning: 'n. 平衡；余额',
+      example: 'You must keep a balance.'
+    }
+  }
+  return { word: 'balance', meaning: 'n. 平衡；余额', example: 'You must keep a balance.' }
 })
+
+const todayRecords = computed(() => repository.getRecordsByDay(today) || [])
 
 function refresh() {
   progressMap.value = repository.getAllProgress() || {}
   records.value = repository.getAllRecords() || []
-  todayLearned.value = repository.getDailySummary(today)?.newCount || 0
 }
 
 onShow(refresh)
@@ -175,6 +179,12 @@ function startStudy() {
   gap: var(--space-section);
   justify-content: space-between;
   overflow: hidden;
+  min-height: 100vh;
+}
+
+/* 首页使用独立水面场景，关闭通用底部弧装饰避免叠加 */
+.index-page::after {
+  display: none;
 }
 
 /* 背景装饰层：不遮挡内容 */
@@ -189,87 +199,86 @@ function startStudy() {
   z-index: 0;
 }
 
-.scene__glow {
+.scene__sky {
   position: absolute;
-  left: 50%;
-  top: 120px;
-  width: 320px;
-  height: 320px;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 62%;
+  background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-page) 100%);
+}
+
+.scene__water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38%;
+  background: linear-gradient(180deg, var(--water-top) 0%, var(--water-bottom) 100%);
+}
+
+/* 深色模式顶部暗月/冰山剪影，浅色模式隐藏 */
+.scene__moon {
+  display: none;
+}
+
+.scene__wave {
+  position: absolute;
+  left: -25%;
+  width: 150%;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--bg-tint-soft) 0%, transparent 70%);
+  border-top: 1px solid var(--water-line);
+  opacity: 0.7;
 }
 
-.scene__ripple {
-  left: 50%;
-  transform: translateX(-50%);
+.scene__wave--1 {
+  height: 90px;
+  bottom: 42px;
+  opacity: 0.8;
+  animation: wave-drift 15s ease-in-out infinite;
 }
 
-.scene__ripple--1 {
-  width: 130%;
-  height: 76px;
-  bottom: 46px;
-  opacity: 0.85;
+.scene__wave--2 {
+  height: 110px;
+  bottom: 10px;
+  opacity: 0.5;
+  animation: wave-drift 19s ease-in-out infinite reverse;
+}
+
+.scene__wave--3 {
+  height: 66px;
+  bottom: 74px;
+  opacity: 0.45;
   animation: wave-drift 13s ease-in-out infinite;
 }
 
-.scene__ripple--2 {
-  width: 150%;
-  height: 96px;
-  bottom: 18px;
-  opacity: 0.55;
-  animation: wave-drift 17s ease-in-out infinite reverse;
-}
-
-.scene__ripple--3 {
-  width: 110%;
-  height: 56px;
-  bottom: 78px;
-  opacity: 0.45;
-  animation: wave-drift 11s ease-in-out infinite;
-}
-
 .scene__bubble--1 {
-  width: 18px;
-  height: 18px;
-  left: 11%;
-  top: 34%;
+  width: 16px;
+  height: 16px;
+  left: 12%;
+  top: 32%;
   animation-delay: 0s;
 }
 
 .scene__bubble--2 {
-  width: 10px;
-  height: 10px;
-  right: 13%;
-  top: 26%;
-  animation-delay: 1.5s;
+  width: 9px;
+  height: 9px;
+  right: 12%;
+  top: 24%;
+  animation-delay: 1.4s;
 }
 
 .scene__bubble--3 {
-  width: 14px;
-  height: 14px;
-  right: 16%;
-  bottom: 24%;
-  animation-delay: 3s;
+  width: 12px;
+  height: 12px;
+  right: 15%;
+  bottom: 22%;
+  animation-delay: 2.8s;
 }
 
-.scene__sparkle--1 {
-  left: 16%;
-  top: 22%;
-  animation-delay: 0s;
-}
-
-.scene__sparkle--2 {
-  right: 17%;
-  top: 40%;
-  animation-delay: 1s;
-}
-
-.scene__sparkle--3 {
-  left: 24%;
-  bottom: 28%;
-  animation-delay: 1.8s;
-}
+.scene__sparkle--1 { left: 14%; top: 20%; animation-delay: 0s; }
+.scene__sparkle--2 { right: 14%; top: 38%; animation-delay: 1s; }
+.scene__sparkle--3 { left: 22%; bottom: 26%; animation-delay: 1.8s; }
 
 .top-bar,
 .hero,
@@ -282,28 +291,21 @@ function startStudy() {
 .top-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-top: 4px;
-}
-
-.top-bar__brand {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-hint);
-  letter-spacing: 2px;
+  justify-content: flex-end;
+  padding-top: calc(var(--status-bar-height, 0px) + 6px);
 }
 
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 6px;
+  padding-top: 4px;
   text-align: center;
 }
 
 .hero__cover {
-  width: 104px;
-  height: 104px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   overflow: hidden;
   box-shadow: var(--shadow-card), var(--glow);
@@ -337,19 +339,9 @@ function startStudy() {
 .hero__ripple--mid { width: 52px; height: 52px; opacity: 0.7; }
 .hero__ripple--inner { width: 28px; height: 28px; opacity: 0.9; }
 
-.hero__star {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--star-color);
-  box-shadow: var(--glow);
-}
-
-.hero__star--1 { width: 5px; height: 5px; left: 20px; top: 24px; }
-.hero__star--2 { width: 4px; height: 4px; right: 22px; bottom: 28px; animation-delay: 1s; }
-
 .hero__title {
-  margin-top: 18px;
-  font-size: 28px;
+  margin-top: 16px;
+  font-size: 26px;
   font-weight: 500;
   color: var(--text-primary);
   letter-spacing: 3px;
@@ -365,47 +357,24 @@ function startStudy() {
 }
 
 .hero__motto {
-  margin-top: 12px;
-  font-size: 15px;
-  font-weight: 400;
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: 500;
   color: var(--text-primary);
   letter-spacing: 0.3px;
 }
 
 .hero__motto-cn {
-  margin-top: 4px;
+  margin-top: 6px;
   font-size: 12px;
   font-weight: 400;
   color: var(--text-secondary);
   letter-spacing: 0.5px;
 }
 
-.hero__streak {
-  margin-top: 16px;
-  padding: 5px 15px;
-  background: var(--bg-tint);
-  border: 0.5px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.hero__streak-num {
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--accent-deep);
-  line-height: 1.2;
-}
-
-.hero__streak-label {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-
 /* 中间大玻璃单词卡 + 右侧环形进度 */
 .preview-card {
+  width: 100%;
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--glass-border);
@@ -413,7 +382,7 @@ function startStudy() {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 154px;
+  min-height: 150px;
 }
 
 .preview-card__body {
@@ -421,7 +390,7 @@ function startStudy() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .preview-card__word {
@@ -432,14 +401,7 @@ function startStudy() {
   word-break: break-word;
 }
 
-.preview-card__phonetic {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--text-secondary);
-}
-
 .preview-card__meaning {
-  margin-top: 4px;
   font-size: 14px;
   font-weight: 400;
   color: var(--text-primary);
@@ -455,10 +417,10 @@ function startStudy() {
 
 .preview-card__ring {
   flex: none;
-  width: 86px;
-  height: 86px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
-  background-color: var(--ring-track); /* 兜底：不支持 conic-gradient 时显示完整浅环 */
+  background-color: var(--ring-track);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -466,8 +428,8 @@ function startStudy() {
 }
 
 .preview-card__ring-inner {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: var(--bg-card-strong);
   display: flex;
@@ -478,14 +440,14 @@ function startStudy() {
 }
 
 .preview-card__ring-num {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 500;
   color: var(--accent-deep);
   line-height: 1.2;
 }
 
 .preview-card__ring-unit {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 400;
 }
 
@@ -495,21 +457,21 @@ function startStudy() {
   color: var(--text-hint);
 }
 
-/* 底部开始学习按钮 + 今日进度 */
+/* 底部开始学习按钮 + 今日学习记录小玻璃卡 */
 .index-page__footer {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding-bottom: 24px;
+  padding-bottom: 20px;
 }
 
 .btn-primary {
   width: 220px;
-  height: 52px;
-  line-height: 52px;
+  height: 50px;
+  line-height: 50px;
   padding: 0 28px;
-  background: var(--accent);
+  background: var(--btn-bg);
   color: var(--text-on-accent);
   border: none;
   border-radius: var(--radius-btn);
@@ -534,10 +496,110 @@ function startStudy() {
   box-shadow: none;
 }
 
-.footer-progress {
+.today-card {
+  width: 100%;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  border: 0.5px solid var(--glass-border);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.today-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.today-card__title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.today-card__date {
   font-size: 11px;
   font-weight: 400;
   color: var(--text-hint);
-  letter-spacing: 0.3px;
+}
+
+.today-card__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.today-card__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--border);
+}
+
+.today-card__time {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-hint);
+}
+
+.today-card__content {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.today-card__result {
+  flex: none;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.today-card__result--ok {
+  color: var(--accent-deep);
+  background: var(--bg-tint);
+}
+
+.today-card__result--no {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.today-card__empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.today-card__empty-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--water-line);
+  background: var(--bg-tint-soft);
+}
+
+.today-card__empty-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.today-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--border);
+  font-size: 11px;
+  color: var(--text-hint);
 }
 </style>

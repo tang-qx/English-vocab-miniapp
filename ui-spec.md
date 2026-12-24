@@ -52,8 +52,9 @@
 
 - 右上角放圆形玻璃主题切换按钮（浅色态显示月牙、深色态显示太阳），点击切换并带 0.24s 轻按反馈。
 - 选择写入 `localStorage`（H5）与 `uni.setStorageSync`（小程序），`App.vue onLaunch` 调用 `initTheme()` 恢复；首次默认浅色。
-- 同步调用 `uni.setNavigationBarColor` / `uni.setTabBarStyle` / `uni.setTabBarItem`，使导航栏与 tabBar 图标（普通态 + 选中态，双主题各一套共 16 个 PNG）随主题切换。
-- 每个页面根节点绑定 `:class="themeClass"`，确保小程序端 CSS 变量继承生效。
+- 同步调用 `uni.setBackgroundColor` / `uni.setNavigationBarColor` / `uni.setTabBarStyle` / `uni.setTabBarItem`，使原生页面背景、导航栏与 tabBar 图标（普通态 + 选中态，双主题各一套共 16 个 PNG）随主题切换。
+- `setTabBarItem` 的图标路径采用条件编译：H5 用 `/static/tabbar/`（与编译产物一致，避免 404 裂图），小程序用 `static/tabbar/`。
+- 每个页面根节点绑定 `:class="themeClass"`，`.page` 设 `background: var(--bg-page)`，确保小程序端背景与 CSS 变量继承生效，杜绝深色模式浅字落浅底。
 
 ## 3. 排版
 
@@ -74,7 +75,7 @@
 ## 4. 组件规范
 
 - **玻璃卡片**：`background: var(--bg-card)`，`border: 0.5px solid var(--glass-border)`，`backdrop-filter: var(--glass-blur)`（不支持时优雅降级为半透明纯色），`box-shadow: var(--shadow-card)`，圆角 `--radius-card: 20px`。
-- **主按钮**：`background: var(--accent)`，`color: var(--text-on-accent)`，圆角 `999px`（胶囊），高 52px、宽 220px，字 16px/500；按下加深为 `--accent-deep`（0.24s），不做厚重立体按钮。
+- **主按钮**：`background: var(--btn-bg)`（浅色雾蓝渐变 / 深色浅冰蓝渐变），`color: var(--text-on-accent)`，圆角 `999px`（胶囊），高 50px、宽 220px，字 16px/500；按下加深为 `--accent-deep`（0.24s），不做厚重立体按钮。
 - **次按钮 / 标签**：浅雾蓝底 `--bg-tint` + `--accent-deep` 文字，圆角 `--radius-pill`。
 - **进度条**：轨道 `--bg-tint`，填充 `--accent`，高 6px，圆角 `999px`，深色加 `--glow` 柔光，宽度过渡 0.28s。
 - **首页环形进度**：`conic-gradient` 圆环（兜底 `background-color: var(--ring-track)`），内圈 `--bg-card-strong` 镂空，中心显示已点亮百分比；深色加 `--glow` 柔光。
@@ -91,7 +92,7 @@
 
 | 页面 | 布局要点 |
 |---|---|
-| 首页（词落屿） | 顶部右上角主题切换；背景淡蓝白水面波纹 + 少量气泡与星光；居中圆形冰山封面（正式素材 `src/static/cover/words-isle.jpg`，即图1，留空回退内置 CSS 水面星光）；「词落屿」+ `Words on the Isle` + `Words beneath the surface.` +「每一个单词，都藏着一座冰山」+ 连续天数胶囊；中间大玻璃单词卡（真实词库示例词 + 右侧环形进度，显示已点亮百分比）；底部大号「开始学习」胶囊按钮 + 今日进度摘要 |
+| 首页（词落屿） | `navigationStyle: custom` 隐藏原生导航栏，仅右上角主题切换（不重复标题）；背景淡蓝白水面波纹 + 少量气泡与星光（深色为深灰蓝湖面）；居中圆形冰山封面（正式素材 `src/static/cover/words-isle.jpg`，即图1，留空回退内置 CSS 水面）；「词落屿」+ `Words on the Isle` + `Words beneath the surface.` +「每一个单词，都藏着一座冰山」；中间大玻璃单词卡（示例词固定 `balance / n. 平衡；余额 / You must keep a balance.`，优先取词库数据 + 右侧 `conic-gradient` 环形进度显示已点亮百分比）；底部大号「开始学习」胶囊按钮 + 规整「今日学习记录」小玻璃卡（记录明细或干净空状态，无裂图） |
 | 答题练习 | 顶部进度条 + 计时 + 主题切换；居中大单词卡（3D 翻面）；「显示释义 / 认识 / 不认识」操作；逐词记录耗时与结果 |
 | 结算反馈 | 大号正确率 + 总耗时 + 新词/复习数；答错词列表提示「明日重现」；「返回首页」 |
 | 记录明细 | 顶部日期横向选择（按天回看）；当天记录列表，显示时间、学习内容、结果徽标、耗时；间距舒展 |

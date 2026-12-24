@@ -12,12 +12,12 @@
       <text class="panel__title">词库信息</text>
       <view class="vocab-total">
         <text class="vocab-total__num">{{ vocab.length }}</text>
-        <text class="vocab-total__unit">词条</text>
+        <text class="vocab-total__unit">CET-4 词条</text>
       </view>
       <view class="level-list">
-        <view class="level-item" v-for="item in levelStats" :key="item.key">
-          <text class="level-item__label">{{ item.label }}</text>
-          <text class="level-item__count">{{ item.count }}</text>
+        <view class="level-item">
+          <text class="level-item__label">英语四级（CET-4）</text>
+          <text class="level-item__count">{{ vocab.length }}</text>
         </view>
       </view>
     </view>
@@ -53,7 +53,7 @@
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import ThemeToggle from '../../components/ThemeToggle.vue'
-import vocab, { vocabByLevel } from '../../data/index.js'
+import vocab from '../../data/index.js'
 import * as repository from '../../storage/repository.js'
 import * as cloudSync from '../../storage/cloudSync.js'
 import { clearSessionBus } from '../../utils/sessionBus.js'
@@ -64,15 +64,6 @@ const accentColor = computed(() => (isDark.value ? '#A6CDF2' : '#7FB3E8'))
 const dangerColor = computed(() => (isDark.value ? '#E3A39A' : '#C97B70'))
 
 const cloudSyncEnabled = ref(false)
-
-const levelStats = [
-  { key: 'cet4', label: 'CET-4' },
-  { key: 'gaokao', label: '高考词汇' },
-  { key: 'core', label: '核心高频' }
-].map((item) => ({
-  ...item,
-  count: (vocabByLevel && vocabByLevel[item.key] ? vocabByLevel[item.key] : []).length
-}))
 
 onShow(() => {
   cloudSyncEnabled.value = cloudSync.isEnabled()

@@ -2,14 +2,14 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 01:28 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 01:58 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
 - 仓库：`https://github.com/tang-qx/English-vocab-miniapp.git`，初始提交 `b774c6c chore: init repo`。
 - 起点：微信云开发 QuickStart 模板（`miniprogram/` 原生 + `cloudfunctions/`），`appid: wx4cbfcac5315dc680`（公开标识）。
 - 已确认架构：uni-app(Vue3+Vite) 单仓；迁移完成后删除旧 `miniprogram/` 模板页面，保留精简 `cloudfunctions/` 作可选云同步。
-- 已确认 4 项：H5 优先「发布为应用」+ `base: './'` 兼容静态托管；词库 CET-4/通用高频 300+ 条；云同步先做预留开关、首版不打通。
+- 已确认 4 项：H5 优先「发布为应用」+ `base: './'` 兼容静态托管；词库统一为 CET-4 331 条（Wave 7 起 level 全为 `cet4`）；云同步先做预留开关、首版不打通。
 - 正式名称（2026-12-25 确认）：「词落屿」，英文小标 `Words on the Isle`，氛围句 `Words beneath the surface.` /「每一个单词，都藏着一座冰山」；双主题玻璃风（浅色「通透玻璃风」+ 深色「深夜冰湖」）。历次更名与换肤均只改视觉/文案/文档，核心业务逻辑/词库/SRS/存储/单测均未重写。
 
 ## 2. 冻结契约状态
@@ -77,6 +77,15 @@
   - 双主题令牌精修：浅色 `--bg-card: rgba(255,255,255,0.80)` / `blur(12px)` / `shadow 0 8px 26px rgba(127,179,232,0.16)`，深色 `--bg-page: #142131` / `--bg-card: rgba(34,54,78,0.72)` / 冰蓝发光描边与微光；玻璃通透且文字清晰不发虚，阴影柔和偏蓝不重黑；动效 0.24–0.28s 克制。
   - `ui-spec.md` 升 v1.3，`docs/ui-references` 色值同步；`theme.js` 导航栏/tabBar 颜色同步新令牌。
   - 保留单测全通过（词库 331、engine 6/6、storage 8/8）；53 处 import 零缺失；`npm run build:h5` 与 `npm run build:mp-weixin` 均成功，产物无旧名旧色残留。
+- **Wave 7（已完成，2026-12-25 按参考图严格还原 + 修复明显 Bug + 词库统一 CET-4）**：
+  - 修复 tabBar 裂图根因：`theme.js` 中 `setTabBarItem` 由相对路径改为条件编译（H5 `/static/tabbar/`、小程序 `static/tabbar/`），并新增 `uni.setBackgroundColor` 同步原生页面背景；双端 4 图标完整清晰、深浅模式均可见。
+  - 修复顶部重复「词落屿」：首页 `pages.json` 设 `navigationStyle: custom` 隐藏原生导航栏，移除页面内 `top-bar__brand`，仅保留 hero 一处主标题。
+  - 修复首页示例词：固定为 `balance / n. 平衡；余额 / You must keep a balance.`（优先取词库数据），不再随待学队列变化；卡片约束宽度，环形进度完整显示不被裁切。
+  - 底部「今日学习记录」由占位改为规整小玻璃卡：显示今日记录明细（时间/内容/结果）或干净空状态文案+轻图标，附今日新词/待复习/已掌握进度，无裂图。
+  - 浅色严格对齐图2（淡蓝白水面+柔和波纹+少量气泡星光、`--btn-bg` 雾蓝渐变按钮、圆形冰山封面+四行文案），深色严格对齐图3（深灰蓝湖面非纯黑+发光玻璃卡+细亮边光+深色顶栏底栏）；`.page` 补 `background: var(--bg-page)` 杜绝深色模式文字落在浅底上。
+  - 词库 `src/data/vocab.json` 331 条 level 全统一为 `cet4`（校验脚本通过，SRS/存储/单测未动）；「我的」页与 `WordCard` 等级标签只显示 CET-4，不再出现高考/核心高频混合分类。
+  - 清理无用残留：`.gitignore` 补 `.preview/`；无旧 `miniprogram/`、quickstart 页面、旧名/密钥文件。
+  - 保留单测全通过（词库 331、engine、storage）；53 处 import 零缺失；双端构建均成功；Edge 无头截图核验浅色/深色首页、我的页、今日学习记录均对齐参考图。
 
 ## 9. 全量验收核对
 
@@ -115,6 +124,8 @@
 | `main` | `c62e3fb` | feat: unify copy to 词落屿, dual-theme glass UI, cover asset and flip card（Wave 5） |
 | `main` | `3bf1438` | docs: update state.md with Wave 5 dual-theme records |
 | `main` | `51315ac` | feat: refactor home to reference layout, polish dual-theme glass, unify iceberg copy（Wave 6） |
+| `main` | `a2a290c` | docs: update state.md with Wave 6 records |
+| `main` | `fix: restore tabbar icons, remove duplicate title, align reference layout and unify CET-4 vocab`（Wave 7） |
 
 ## 6. Worktree 记录
 

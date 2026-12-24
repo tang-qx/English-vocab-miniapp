@@ -15,7 +15,7 @@
   --space-page: 20px;        /* 页面左右边距 */
   --space-card: 20px;        /* 卡片内边距 */
   --space-gap: 14px;         /* 卡片间距 */
-  --space-section: 26px;     /* 区块间距 */
+  --space-section: 24px;     /* 区块间距 */
 
   --motion-fast: 0.24s;      /* 200–300ms */
   --motion-normal: 0.28s;
@@ -28,23 +28,26 @@
 page,
 .theme-light {
   --bg-page: #EEF5FC;                       /* 淡蓝白水面 */
-  --bg-sky: #F5F9FE;                        /* 上方雾光 */
-  --bg-card: rgba(255, 255, 255, 0.80);     /* 通透但不发虚的玻璃卡 */
+  --bg-sky: #F7FBFF;                        /* 上方雾光 */
+  --water-top: #E8F2FC;                     /* 水面渐变起点 */
+  --water-bottom: #DCEBFA;                  /* 水面渐变终点 */
+  --bg-card: rgba(255, 255, 255, 0.78);     /* 通透但不发虚的玻璃卡 */
   --bg-card-strong: rgba(255, 255, 255, 0.94);
   --bg-tint: rgba(127, 179, 232, 0.15);     /* 浅雾蓝强调底 */
   --bg-tint-soft: rgba(127, 179, 232, 0.08);
   --glass-blur: blur(12px);                 /* 轻微模糊，保证文字清晰 */
-  --glass-border: rgba(255, 255, 255, 0.90);/* 玻璃高光边 */
+  --glass-border: rgba(255, 255, 255, 0.92);/* 玻璃高光边 */
 
   --accent: #7FB3E8;                        /* 雾蓝：主色、按钮、进度、正确态 */
   --accent-deep: #5C98D6;                   /* 雾蓝加深：按下、强调数字 */
   --accent-cyan: #A6CDF2;                   /* 浅雾蓝：辅助强调、图表次色 */
   --accent-soft: #BBDDF7;                   /* 点缀色（少量） */
+  --btn-bg: linear-gradient(180deg, #9CC7EF 0%, #7FB3E8 100%); /* 雾蓝渐变按钮 */
 
   --text-primary: #2C3E50;                  /* 深海蓝灰，清晰不发虚 */
   --text-secondary: #5E7288;
   --text-hint: #8FA2B8;
-  --text-on-accent: #1A3045;                /* 雾蓝按钮上的深蓝灰字 */
+  --text-on-accent: #FFFFFF;                /* 雾蓝按钮上的白字 */
 
   --success: #6AA4DE;
   --danger: #C97B70;                        /* 低饱和柔珊瑚 */
@@ -55,7 +58,7 @@ page,
   --glow: none;
   --ring-track: rgba(127, 179, 232, 0.22);
   --water-line: rgba(255, 255, 255, 0.85);  /* 水面波纹高光 */
-  --water-line-soft: rgba(127, 179, 232, 0.18);
+  --water-line-soft: rgba(127, 179, 232, 0.14);
   --bubble: rgba(255, 255, 255, 0.55);
   --star-color: #FFFFFF;
   --cover-ring: rgba(255, 255, 255, 0.92);
@@ -72,17 +75,20 @@ html[data-theme="dark"],
 .theme-dark {
   --bg-page: #142131;                       /* 深灰蓝湖面，禁止纯黑 */
   --bg-sky: #1B2C42;
+  --water-top: #17283C;
+  --water-bottom: #101C2B;
   --bg-card: rgba(34, 54, 78, 0.72);        /* 半透明深蓝玻璃 */
   --bg-card-strong: rgba(38, 60, 86, 0.92);
   --bg-tint: rgba(166, 205, 242, 0.14);
   --bg-tint-soft: rgba(166, 205, 242, 0.08);
   --glass-blur: blur(14px);
-  --glass-border: rgba(166, 205, 242, 0.28);/* 冰蓝发光描边 */
+  --glass-border: rgba(166, 205, 242, 0.34);/* 冰蓝发光描边 */
 
   --accent: #A6CDF2;                        /* 浅冰蓝主色 */
   --accent-deep: #C6E2FA;                   /* 更亮浅冰蓝：强调数字 */
   --accent-cyan: #8FC2EE;
   --accent-soft: #4E779F;
+  --btn-bg: linear-gradient(180deg, #CDE6FC 0%, #A6CDF2 100%);
 
   --text-primary: #EAF3FC;                  /* 浅冰白，清晰可读 */
   --text-secondary: #A8BDD2;
@@ -97,8 +103,8 @@ html[data-theme="dark"],
   --shadow-card: 0 8px 28px rgba(8, 20, 36, 0.38), 0 0 18px rgba(166, 205, 242, 0.12); /* 柔和偏蓝 + 微光 */
   --glow: 0 0 14px rgba(166, 205, 242, 0.32); /* 星光 / 进度条少量柔光 */
   --ring-track: rgba(166, 205, 242, 0.20);
-  --water-line: rgba(166, 205, 242, 0.28);
-  --water-line-soft: rgba(166, 205, 242, 0.10);
+  --water-line: rgba(166, 205, 242, 0.24);
+  --water-line-soft: rgba(166, 205, 242, 0.08);
   --bubble: rgba(166, 205, 242, 0.18);
   --star-color: #E4F4FF;
   --cover-ring: rgba(166, 205, 242, 0.42);

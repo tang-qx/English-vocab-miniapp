@@ -17,6 +17,8 @@ export default {
   min-height: 100vh;
   box-sizing: border-box;
   padding: var(--space-page);
+  background: var(--bg-page);
+  color: var(--text-primary);
 }
 
 @media (min-width: 520px) {

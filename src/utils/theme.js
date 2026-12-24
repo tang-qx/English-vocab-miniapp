@@ -23,6 +23,15 @@ function applyChrome(value) {
   }
   // #endif
 
+  // 原生页面背景色（小程序）：跟随主题，避免浅色模式出现深色底、深色模式透出浅底
+  try {
+    uni.setBackgroundColor({
+      backgroundColor: isDark ? '#142131' : '#EEF5FC',
+      backgroundColorTop: isDark ? '#1B2C42' : '#F7FBFF',
+      backgroundColorBottom: isDark ? '#101C2B' : '#DCEBFA'
+    })
+  } catch (e) {}
+
   try {
     uni.setNavigationBarColor({
       frontColor: isDark ? '#ffffff' : '#000000',
@@ -39,7 +48,15 @@ function applyChrome(value) {
     })
   } catch (e) {}
 
+  // H5 编译后 tabBar 图标路径带前导斜杠（/static/tabbar/...），小程序为相对路径
+  // 条件编译确保双端都不出现 404 裂图
   const suffix = isDark ? '-dark' : ''
+  // #ifdef H5
+  const prefix = '/static/tabbar/'
+  // #endif
+  // #ifndef H5
+  const prefix = 'static/tabbar/'
+  // #endif
   const items = [
     { index: 0, name: 'home', text: '今日学习' },
     { index: 1, name: 'records', text: '记录' },
@@ -51,8 +68,8 @@ function applyChrome(value) {
       uni.setTabBarItem({
         index: item.index,
         text: item.text,
-        iconPath: `static/tabbar/${item.name}${suffix}.png`,
-        selectedIconPath: `static/tabbar/${item.name}${suffix}-active.png`
+        iconPath: `${prefix}${item.name}${suffix}.png`,
+        selectedIconPath: `${prefix}${item.name}${suffix}-active.png`
       })
     } catch (e) {}
   }

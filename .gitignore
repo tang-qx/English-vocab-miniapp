@@ -9,3 +9,4 @@ project.private.config.json
 *.key
 cloudfunctions/*/node_modules/
 .DS_Store
+.preview/

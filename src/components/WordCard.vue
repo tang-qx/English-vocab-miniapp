@@ -77,9 +77,8 @@ function mnemonicOrEtymology(w) {
 }
 
 const levelLabel = computed(() => {
-  const map = { cet4: 'CET-4 核心', gaokao: '高考词汇', core: '通用高频' }
   const level = props.word?.level
-  return (level && map[level]) || (level ? String(level) : '') || '核心词汇'
+  return level === 'cet4' ? 'CET-4 四级' : (level ? String(level) : 'CET-4 四级')
 })
 </script>
 
