@@ -94,7 +94,7 @@
 | `main` | `1ee8305` | docs: update state.md after Wave 2 merge |
 | `main` | `80c2168` | chore: migrate to uni-app single repo, remove legacy template and simplify cloudfunctions |
 | `main` | `05f744e` | docs: update state.md with Wave 3 completion and H5 publish |
-| `main` | `feat: rename to 词落屿, apply ice-blue theme, tabbar icons and motion` | Wave 4 更名 + 冰蓝换肤 + 图标 + 动效 + 文档同步 |
+| `main` | `8e29e01` | feat: rename to 词落屿, apply ice-blue theme, tabbar icons and motion（Wave 4） |
 
 ## 6. Worktree 记录
 
@@ -108,8 +108,8 @@
 
 ## 7. 下一步
 
-- 小程序体验版：用微信开发者工具导入 `dist/build/mp-weixin`（appid `wx4cbfcac5315dc680`）上传体验版并添加体验成员；如需 H5 内容更新，改完代码后 `npm run build:h5` 再重新「发布为应用」（会覆盖同一链接）。
-- 可选：确认后 `git push` 同步到 GitHub；云同步云函数 `cloudfunctions/syncData` 已占位，后续可按需打通。
+- 小程序体验版：用微信开发者工具导入 `dist/build/mp-weixin`（appid `wx4cbfcac5315dc680`）上传体验版并添加体验成员；如需 H5 内容更新，改完代码后 `npm run build:h5` 再重新「发布为应用」。
+- 云同步云函数 `cloudfunctions/syncData` 已占位，后续可按需打通。
 
 ## 8. 风险与备注
 
