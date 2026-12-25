@@ -4,6 +4,11 @@
 
 双主题玻璃风（浅色「通透玻璃风」+ 深色「深夜冰湖」）英语词汇学习小程序，基于 uni-app（Vue3 + Vite）的单仓项目，一次开发同时编译微信小程序与 H5。
 
+## H5 公开网址
+
+- https://ciguang-vocab-44077.app.workbuddy.host/?sharecode=ULIY2Q4HRU
+- 直接访问主机名 https://ciguang-vocab-44077.app.workbuddy.host 需携带上述访问参数（`?sharecode=ULIY2Q4HRU`），否则返回 403。
+
 ## 双端构建命令
 
 | 命令 | 输出目录 |

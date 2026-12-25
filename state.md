@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 22:58 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 23:26 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -139,6 +139,7 @@
   - 接入位置：首页玻璃卡 `balance` 旁（`index.vue`，负外边距收紧视觉占位不改原布局，`onHide` 停止、`onUnload` 销毁）；学习/复习翻卡正面单词旁与背面单词旁（`WordCard.vue`）；`study.vue` 切题时 `stopSpeak()`、`onHide` 停止、`onUnload` 销毁。
   - 校验：331 条全 CET-4 无错；`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 14/14 通过；`npm.cmd run build:mp-weixin` 与 `npm.cmd run build:h5` 成功，主包 706KB（<2MB），产物主题目录含 speaker 双色图标。未改词库/SRS/存储/记录统计/现有布局与配色。
   - 安全与入库检查：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；全仓无 AppSecret/API Key/token/私钥；参考原图仅在 `docs/ui-references/ref1~3.png`；无「词光/高考词汇」残留；核心文件齐全。已检查无密钥/私有配置入库。
+- **Wave 18（已完成，2026-12-25 README 记录 H5 公开网址）**：在 `README.md` 新增「H5 公开网址」小节，写入已发布验证可访问的链接 `https://ciguang-vocab-44077.app.workbuddy.host/?sharecode=ULIY2Q4HRU`（不带 sharecode 的主机名返回 403，已在文档中说明）；仅改文档，未改代码；已复核 `.gitignore`、`git ls-files` 与全仓内容，无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -193,6 +194,7 @@
 | `main` | `fe04e8e` | fix: use root-relative static paths and class-only component selectors for mini program（Wave 15） |
 | `main` | `b676aa4` | fix: move theme toggle to top-left on mp-weixin to avoid menu capsule（Wave 16） |
 | `main` | `55b2856` | feat: add word pronunciation button and InnerAudio playback（Wave 17） |
+| `main` | `PENDING` | docs: add H5 public URL to README（Wave 18） |
 
 ## 6. Worktree 记录
 
