@@ -8,8 +8,8 @@
       <!-- #endif -->
     </view>
 
-    <!-- 右上角太阳/月亮主题切换，H5 首页无深色导航条与重复标题 -->
-    <view class="top-bar">
+    <!-- 太阳/月亮主题切换：H5 右上角；小程序左上角，避开右上角系统胶囊 -->
+    <view class="top-bar" :style="topBarStyle">
       <theme-toggle />
     </view>
 
@@ -104,6 +104,21 @@ const bgImage = computed(() => isDark.value ? '/static/bg-dark.jpg' : '/static/b
 const coverImage = '/static/isle-icon.jpg'
 // #endif
 
+// 小程序：主题按钮放左上角，纵向与右上角系统胶囊对齐（通过胶囊位置动态计算，失败时回退 CSS 顶部）
+const topBarStyle = ref({})
+function syncTopBar() {
+  // #ifdef MP-WEIXIN
+  try {
+    const rect = uni.getMenuButtonBoundingClientRect()
+    if (rect && rect.top > 0 && rect.height > 0) {
+      const btnSize = 44
+      const top = Math.max(rect.top, rect.top + (rect.height - btnSize) / 2)
+      topBarStyle.value = { left: '16px', right: 'auto', top: `${Math.round(top)}px` }
+    }
+  } catch (e) {}
+  // #endif
+}
+
 const progressMap = ref({})
 const records = ref([])
 const today = localToday()
@@ -142,6 +157,7 @@ const previewWord = computed(() => {
 })
 
 function refresh() {
+  syncTopBar()
   progressMap.value = repository.getAllProgress() || {}
   records.value = repository.getAllRecords() || []
 }
@@ -220,6 +236,15 @@ function startStudy() {
   display: flex;
   justify-content: flex-end;
 }
+
+/* #ifdef MP-WEIXIN */
+/* 小程序右上角是系统胶囊（··· / ◎），主题按钮改停左上角安全区 */
+.top-bar {
+  left: 16px;
+  right: auto;
+  justify-content: flex-start;
+}
+/* #endif */
 
 .content {
   position: relative;
@@ -575,9 +600,11 @@ function startStudy() {
  * 桌面端：背景全幅铺满，内容最大宽度 500px 居中，四周大量留白
  * ============================================================ */
 @media (min-width: 520px) {
+  /* #ifdef H5 */
   .top-bar {
     right: max(16px, calc((100vw - 540px) / 2 + 4px));
   }
+  /* #endif */
 
   .content {
     width: 100%;

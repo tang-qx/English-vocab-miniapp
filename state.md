@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 22:28 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 22:38 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -129,6 +129,10 @@
   - 静态资源路径：首页 `src/pages/index/index.vue` 小程序端 `bgImage`/`coverImage` 由 `static/...` 改为根目录绝对路径 `/static/bg-dark.jpg`、`/static/bg-light.jpg`、`/static/isle-icon.jpg`；`src/components/ThemeToggle.vue` 统一 `iconPrefix = '/static/theme/'`（去掉条件编译的相对前缀），修复编译后模板把相对路径拼成 `pages/index/static/...`、`components/static/theme/...` 导致的裂图。
   - 组件样式告警：`ThemeToggle.vue` 的 `html[data-theme="dark"] .theme-toggle`（标签 + 属性选择器，组件 wxss 不允许）改为模板绑定 `.theme-toggle--dark` 类（`:class="{ 'theme-toggle--active': active, 'theme-toggle--dark': isDark }"`），样式改写为纯类选择器；扫描其余组件编译后 wxss 均无标签/ID/属性选择器。
   - 验证：`npm.cmd run build:mp-weixin` 与 `npm run build:h5` 构建成功；产物 `pages/index/index.js`、`components/ThemeToggle.js` 资源路径均为 `/static/...`，`ThemeToggle.wxss` 仅含 `.theme-toggle*` 类选择器。未改动业务逻辑、词库、SRS、存储与页面结构。
+- **Wave 16（已完成，2026-12-25 微信小程序主题按钮避让系统胶囊）**：
+  - `src/pages/index/index.vue`：`.top-bar` 增加 `/* #ifdef MP-WEIXIN */` 条件编译，小程序端改停左上角（`left:16px; right:auto`），H5 保持右上角（桌面端居中偏移也加 `#ifdef H5` 保护）；页面 `onShow` 时调用 `uni.getMenuButtonBoundingClientRect()` 动态把按钮纵向中心对齐右上角胶囊（`top = rect.top + (rect.height - 44)/2`，失败时回退 CSS `status-bar + 14px`），44px 点击热区、不遮挡「词落屿」标题；仅改布局，未改配色与业务逻辑，切换/记忆/首次浅色逻辑不变。
+  - 构建验证：`npm.cmd run build:mp-weixin`（693KB < 2MB）与 `npm.cmd run build:h5` 均成功，产物 `index.wxss` 含左上角 `.top-bar{left:16px;right:auto}` 且无 H5 桌面偏移规则。
+  - 校验与检查：词库 331 全 `cet4` 通过；`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 14/14 通过；`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；3 张参考原图仅在 `docs/ui-references/ref1~3.png`；无「词光/高考词汇」残留（仅 state.md 历史记录）；核心文件齐全。已检查无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -181,6 +185,7 @@
 | `main` | `21fcf8b` | fix: rebuild seamless dark night sky and balanced light water scene without exposure（Wave 13） |
 | `main` | `6852fd0` | fix: replace wildcard selectors with explicit tag selectors for WXSS compatibility（Wave 14） |
 | `main` | `fe04e8e` | fix: use root-relative static paths and class-only component selectors for mini program（Wave 15） |
+| `main` | `PENDING` | fix: move theme toggle to top-left on mp-weixin to avoid menu capsule（Wave 16） |
 
 ## 6. Worktree 记录
 
