@@ -1,70 +1,71 @@
 <template>
   <view class="page index-page" :class="themeClass">
-    <!-- 场景底图：由参考原图去 UI 修复而成（非 CSS 几何重画），双端 <image> 兼容 -->
-    <view class="scene" aria-hidden="true">
-      <image
-        class="scene__bg"
-        :src="bgImage"
-        mode="aspectFill"
-      />
+    <!-- 全屏固定场景底图：由参考原图提取的真实冰山/水波/星光，无方框、无模糊补丁 -->
+    <view class="scene" :style="sceneStyle" aria-hidden="true">
+      <!-- 小程序 WXSS 不支持本地 background-image，使用全屏固定 <image> 铺底 -->
+      <!-- #ifndef H5 -->
+      <image class="scene__img" :src="bgImage" mode="aspectFill" />
+      <!-- #endif -->
     </view>
 
-    <!-- 右上角仅保留太阳/月亮主题切换，H5 首页无深色导航条与重复标题 -->
+    <!-- 右上角太阳/月亮主题切换，H5 首页无深色导航条与重复标题 -->
     <view class="top-bar">
       <theme-toggle />
     </view>
 
-    <!-- 顶部居中：图1 圆形冰山封面 + 干净品牌层级 -->
-    <view class="hero anim-float-up">
-      <view class="hero__cover">
-        <image
-          v-if="coverImage"
-          class="hero__cover-image"
-          :src="coverImage"
-          mode="aspectFill"
-        />
-        <view v-else class="hero__water">
-          <view class="hero__ripple hero__ripple--outer"></view>
-          <view class="hero__ripple hero__ripple--mid"></view>
-          <view class="hero__ripple hero__ripple--inner"></view>
-        </view>
-      </view>
-      <text class="hero__brand">词落屿</text>
-      <text class="hero__en">Words on the Isle</text>
-      <text class="hero__title">Words beneath the surface.</text>
-      <text class="hero__motto-cn">每一个单词，都藏着一座冰山</text>
-    </view>
-
-    <!-- 中间宽幅 DOM 玻璃单词卡：浅色左文右环 / 深色居中文字 + 右侧发光进度 -->
-    <view class="stage anim-float-up">
-      <view class="preview-card card-shadow">
-        <view class="preview-card__body">
-          <view class="preview-card__head">
-            <text class="preview-card__word">{{ previewWord.word }}</text>
-            <text class="preview-card__phonetic" v-if="previewWord.phonetic">{{ previewWord.phonetic }}</text>
+    <view class="content">
+      <!-- 顶部居中：图1 圆形冰山封面 + 干净品牌层级 -->
+      <view class="hero anim-float-up">
+        <view class="hero__cover">
+          <image
+            v-if="coverImage"
+            class="hero__cover-image"
+            :src="coverImage"
+            mode="aspectFill"
+          />
+          <view v-else class="hero__water">
+            <view class="hero__ripple hero__ripple--outer"></view>
+            <view class="hero__ripple hero__ripple--mid"></view>
+            <view class="hero__ripple hero__ripple--inner"></view>
           </view>
-          <text class="preview-card__meaning">{{ previewWord.meaning }}</text>
-          <text class="preview-card__example" v-if="previewWord.example">{{ previewWord.example }}</text>
         </view>
-        <view class="preview-card__ring" :style="{ backgroundImage: ringGradient }"></view>
-        <view class="preview-card__bar">
-          <view class="preview-card__bar-glow" :style="{ height: barHeight }"></view>
+        <text class="hero__brand">词落屿</text>
+        <text class="hero__en">Words on the Isle</text>
+        <text class="hero__title">Words beneath the surface.</text>
+        <text class="hero__motto-cn">每一个单词，都藏着一座冰山</text>
+      </view>
+
+      <!-- 中间宽幅 DOM 玻璃单词卡：浅色左文右环 / 深色居中文字 + 右侧发光进度 -->
+      <view class="stage anim-float-up">
+        <view class="preview-card card-shadow">
+          <view class="preview-card__body">
+            <view class="preview-card__head">
+              <text class="preview-card__word">{{ previewWord.word }}</text>
+              <text class="preview-card__phonetic" v-if="previewWord.phonetic">{{ previewWord.phonetic }}</text>
+            </view>
+            <text class="preview-card__meaning">{{ previewWord.meaning }}</text>
+            <text class="preview-card__example" v-if="previewWord.example">{{ previewWord.example }}</text>
+          </view>
+          <view class="preview-card__ring" :style="{ backgroundImage: ringGradient }"></view>
+          <view class="preview-card__bar">
+            <view class="preview-card__bar-glow" :style="{ height: barHeight }"></view>
+          </view>
         </view>
       </view>
-    </view>
 
-    <!-- 底部：宽胶囊开始学习按钮 + 极淡一行今日记录入口 -->
-    <view class="index-page__footer anim-float-up">
-      <button
-        class="btn-primary"
-        :class="{ 'btn-primary--disabled': !hasPlan }"
-        :disabled="!hasPlan"
-        hover-class="btn-primary--active"
-        @click="startStudy"
-      >{{ hasPlan ? '开始学习' : '今日已完成' }}</button>
+      <!-- 底部：宽胶囊开始学习按钮 + 极淡一行今日记录入口 -->
+      <view class="index-page__footer anim-float-up">
+        <button
+          class="btn-primary"
+          :class="{ 'btn-primary--disabled': !hasPlan }"
+          :disabled="!hasPlan"
+          hover-class="btn-primary--active"
+          @click="startStudy"
+        >{{ hasPlan ? '开始学习' : '今日已完成' }}</button>
 
-      <view class="today-entry" hover-class="today-entry--active" @click="openRecords">
-        <text class="today-entry__text">今日学习记录 · 去记录页</text>
+        <view class="today-entry" hover-class="today-entry--active" @click="openRecords">
+          <text class="today-entry__text">今日学习记录 · 去记录页</text>
+        </view>
       </view>
     </view>
   </view>
@@ -81,12 +82,25 @@ import * as repository from '../../storage/repository.js'
 import { localNowIso } from '../../utils/format.js'
 import { setPendingSession } from '../../utils/sessionBus.js'
 import { useTheme } from '../../utils/theme.js'
+import bgLight from '../../static/bg-light.jpg'
+import bgDark from '../../static/bg-dark.jpg'
 
 const { themeClass, isDark } = useTheme()
 
-// 底图与圆形封面均为参考原图制作的分层素材（src/static/），非 CSS 几何重画
-const bgImage = computed(() => isDark.value ? '/static/bg-dark.png' : '/static/bg-light.png')
-const coverImage = '/static/isle-icon.png'
+// 底图与圆形封面均为参考原图提取的分层素材（src/static/）
+// H5 通过 Vite 资源引用生成相对路径，保证根路径/子路径/本地预览均可加载
+const sceneStyle = computed(() => ({
+  backgroundImage: `url(${isDark.value ? bgDark : bgLight})`
+}))
+// H5 使用构建产物相对路径；小程序 <image> 使用相对工程根路径（禁止前导斜杠，避免裂图）
+// #ifdef H5
+const bgImage = computed(() => isDark.value ? bgDark : bgLight)
+const coverImage = '/static/isle-icon.jpg'
+// #endif
+// #ifndef H5
+const bgImage = computed(() => isDark.value ? 'static/bg-dark.jpg' : 'static/bg-light.jpg')
+const coverImage = 'static/isle-icon.jpg'
+// #endif
 
 const progressMap = ref({})
 const records = ref([])
@@ -104,10 +118,10 @@ const dueCount = computed(() => Object.values(progressMap.value).filter((p) => i
 const masteredCount = computed(() => Object.values(progressMap.value).filter((p) => p && p.stage >= 5).length)
 const islePercent = computed(() => vocabTotal ? Math.min(100, Math.round((masteredCount.value / vocabTotal) * 100)) : 0)
 
-// 浅色环形进度：轨道即柔和雾蓝（0% 时与图2 一致），有进度时弧线加深
+// 浅色环形进度：柔和雾蓝轨道（0% 时对齐参考图），有进度时弧线加深
 const ringGradient = computed(() => {
   const deg = Math.round((islePercent.value / 100) * 360)
-  return `conic-gradient(from -90deg, var(--accent) 0deg, var(--accent) ${deg}deg, var(--ring-track) ${deg}deg, var(--ring-track) 360deg)`
+  return `conic-gradient(from -90deg, var(--accent-deep) 0deg, var(--accent) ${deg}deg, var(--ring-track) ${deg}deg, var(--ring-track) 360deg)`
 })
 
 // 深色竖向发光进度：保底 24% 中央柔光段对齐参考图，真实进度更高时随之增长
@@ -149,59 +163,70 @@ function startStudy() {
 
 <style>
 /* ============================================================
- * 首页视觉：参考图底图（bg-light / bg-dark）+ 真实 DOM 交互组件
- * 桌面端最大宽度居中，移动端单列居中，一屏一个重点
+ * 首页视觉：全屏固定底图（cover/center）+ 真实 DOM 玻璃交互组件
+ * 移动端单列居中，桌面端最大宽度 500px 居中，背景始终铺满全屏
  * ============================================================ */
 .page.index-page {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 24px;
-  overflow: hidden;
+  width: 100%;
+  max-width: none;
   min-height: 100vh;
-  padding: 56px var(--space-page) 20px;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-primary);
 }
 
 .index-page::after {
   display: none;
 }
 
-/* 底图铺满场景，保留原图天空、冰山、水面波纹、气泡与星光 */
+/* 全屏固定背景层：无裁剪容器、无滤镜、无外框阴影 */
 .scene {
-  position: absolute;
-  left: 0;
-  right: 0;
+  position: fixed;
+  inset: 0;
   top: 0;
-  bottom: 0;
-  overflow: hidden;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  min-height: 100dvh;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   pointer-events: none;
-  z-index: 0;
 }
 
-.scene__bg {
-  position: absolute;
-  left: 0;
-  top: 0;
+.scene__img {
   width: 100%;
   height: 100%;
   display: block;
 }
 
-.top-bar,
-.hero,
-.stage,
-.index-page__footer {
-  position: relative;
-  z-index: 1;
-}
-
 .top-bar {
-  position: absolute;
-  top: calc(var(--status-bar-height, 0px) + 12px);
+  position: fixed;
+  top: calc(var(--status-bar-height, 0px) + 14px);
   right: 16px;
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 48px);
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
 }
 
 /* ---------- 顶部 hero ---------- */
@@ -213,8 +238,8 @@ function startStudy() {
 }
 
 .hero__cover {
-  width: 80px;
-  height: 80px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   overflow: hidden;
   box-shadow: var(--shadow-card);
@@ -293,15 +318,21 @@ function startStudy() {
 
 .preview-card {
   width: 100%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(235, 245, 255, 0.68) 100%);
-  border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.94);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(247, 251, 255, 0.68) 52%, rgba(232, 243, 255, 0.74) 100%);
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   padding: 24px 22px;
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 150px;
-  box-shadow: 0 12px 34px rgba(127, 179, 232, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 0 22px rgba(255, 255, 255, 0.42);
+  min-height: 158px;
+  box-shadow:
+    0 14px 36px rgba(127, 179, 232, 0.22),
+    0 4px 12px rgba(127, 179, 232, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 0 24px rgba(255, 255, 255, 0.46);
 }
 
 .preview-card__body {
@@ -320,9 +351,9 @@ function startStudy() {
 }
 
 .preview-card__word {
-  font-size: 36px;
-  font-weight: 500;
-  color: #24384D;
+  font-size: 38px;
+  font-weight: 700;
+  color: #1F354A;
   line-height: 1.2;
   word-break: break-word;
 }
@@ -330,13 +361,13 @@ function startStudy() {
 .preview-card__phonetic {
   font-size: 13px;
   font-weight: 400;
-  color: #7E93A8;
+  color: #6E859C;
   line-height: 1.4;
 }
 
 .preview-card__meaning {
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 500;
   color: #2C3E50;
   line-height: 1.5;
 }
@@ -344,16 +375,17 @@ function startStudy() {
 .preview-card__example {
   font-size: 13px;
   font-weight: 400;
-  color: #566B80;
+  color: #51667C;
   line-height: 1.5;
 }
 
-/* 浅色：右侧柔和雾蓝环形进度（透明内孔，不遮玻璃质感） */
+/* 浅色：右侧柔和雾蓝环形进度（透明内孔，带轻微柔光，不遮玻璃质感） */
 .preview-card__ring {
   flex: none;
-  width: 86px;
-  height: 86px;
+  width: 90px;
+  height: 90px;
   border-radius: 50%;
+  filter: drop-shadow(0 2px 8px rgba(127, 179, 232, 0.30));
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
 }
@@ -372,9 +404,9 @@ function startStudy() {
 }
 
 .btn-primary {
-  width: 220px;
-  height: 50px;
-  line-height: 50px;
+  width: 240px;
+  height: 54px;
+  line-height: 54px;
   padding: 0 28px;
   background: var(--btn-bg);
   color: var(--text-on-accent);
@@ -418,7 +450,7 @@ function startStudy() {
 }
 
 /* ============================================================
- * 深色首页：bg-dark.png 底图 + 发光冰蓝玻璃卡 + 竖向发光进度
+ * 深色首页：全屏夜湖底图 + 冰蓝发光玻璃卡 + 竖向发光进度
  * ============================================================ */
 /* 深色下隐藏圆形封面，由底图真实冰山承接图3顶部视觉 */
 .theme-dark .hero__cover {
@@ -446,16 +478,16 @@ function startStudy() {
   text-shadow: 0 1px 10px rgba(10, 20, 34, 0.72);
 }
 
-.theme-dark .stage {
-  width: calc(100% + 20px);
-}
-
 .theme-dark .preview-card {
-  background: linear-gradient(135deg, rgba(52, 80, 112, 0.56) 0%, rgba(28, 48, 72, 0.64) 100%);
-  border: 1px solid rgba(166, 205, 242, 0.46);
-  box-shadow: 0 12px 34px rgba(8, 20, 36, 0.34), 0 0 22px rgba(166, 205, 242, 0.18), inset 0 1px 0 rgba(230, 244, 255, 0.28), inset 0 0 20px rgba(166, 205, 242, 0.10);
-  padding: 24px 28px;
-  min-height: 158px;
+  background: linear-gradient(135deg, rgba(42, 68, 98, 0.62) 0%, rgba(18, 36, 58, 0.72) 100%);
+  border: 1px solid rgba(178, 216, 248, 0.52);
+  box-shadow:
+    0 14px 38px rgba(6, 16, 30, 0.36),
+    0 0 24px rgba(166, 205, 242, 0.18),
+    inset 0 1px 0 rgba(230, 244, 255, 0.36),
+    inset 0 0 26px rgba(166, 205, 242, 0.12);
+  padding: 24px 24px;
+  min-height: 164px;
   text-align: center;
 }
 
@@ -472,13 +504,13 @@ function startStudy() {
 
 .theme-dark .preview-card__word {
   font-size: 38px;
-  font-weight: 500;
+  font-weight: 700;
   color: #F4F9FF;
   white-space: nowrap;
 }
 
 .theme-dark .preview-card__phonetic {
-  color: rgba(196, 220, 242, 0.72);
+  color: rgba(196, 220, 242, 0.76);
 }
 
 .theme-dark .preview-card__meaning {
@@ -488,7 +520,7 @@ function startStudy() {
 
 .theme-dark .preview-card__example {
   font-size: 13px;
-  color: rgba(205, 225, 244, 0.82);
+  color: rgba(205, 225, 244, 0.86);
 }
 
 .theme-dark .preview-card__ring {
@@ -521,47 +553,30 @@ function startStudy() {
 }
 
 .theme-dark .today-entry__text {
-  color: rgba(196, 220, 242, 0.55);
+  color: rgba(196, 220, 242, 0.62);
 }
 
 /* ============================================================
- * 桌面端：底图全幅铺开，内容按参考图比例居中（最大宽度 480px）
+ * 桌面端：背景全幅铺满，内容最大宽度 500px 居中，四周大量留白
  * ============================================================ */
 @media (min-width: 520px) {
-  .page.index-page {
-    max-width: none;
-    padding: 28px 24px 16px;
-    gap: 24px;
-  }
-
-  .scene {
-    position: fixed;
-    width: 100vw;
-    height: 100vh;
-  }
-
   .top-bar {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    width: min(480px, 100%);
-    padding-right: 4px;
+    right: max(16px, calc((100vw - 500px) / 2 + 4px));
   }
 
-  .hero,
-  .stage,
-  .index-page__footer {
+  .content {
     width: 100%;
-    max-width: 480px;
+    max-width: 500px;
+    gap: 26px;
   }
 
   .hero__cover {
-    width: 100px;
-    height: 100px;
+    width: 102px;
+    height: 102px;
   }
 
   .hero__brand {
-    margin-top: 10px;
+    margin-top: 12px;
     font-size: 25px;
   }
 
@@ -579,8 +594,8 @@ function startStudy() {
   }
 
   .preview-card {
-    min-height: 180px;
-    padding: 30px 36px;
+    min-height: 184px;
+    padding: 30px 34px;
     gap: 24px;
   }
 
@@ -608,31 +623,26 @@ function startStudy() {
   }
 
   .btn-primary {
-    width: 230px;
-    height: 54px;
-    line-height: 54px;
+    width: 260px;
+    height: 56px;
+    line-height: 56px;
     font-size: 18px;
   }
 
-  .theme-dark .stage {
-    width: 100%;
-  }
-
-  .page.index-page.theme-dark {
-    gap: 14px;
-    padding-top: 20px;
-    padding-bottom: 8px;
+  .page.index-page.theme-dark .content {
+    gap: 18px;
+    transform: translateY(10px);
   }
 
   .theme-dark .hero {
-    margin-top: 42px;
+    margin-top: 20px;
   }
 
   .theme-dark .preview-card {
-    max-width: 340px;
-    min-height: 180px;
-    padding: 28px 26px;
-    gap: 16px;
+    max-width: 380px;
+    min-height: 184px;
+    padding: 28px 28px;
+    gap: 18px;
   }
 
   .theme-dark .preview-card__word {

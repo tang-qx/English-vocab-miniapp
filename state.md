@@ -99,6 +99,12 @@
   - 双主题 `tokens.css` CSS 变量 + `html[data-theme]` / `.theme-light|.theme-dark`，右上角太阳/月亮切换并 `localStorage` 持久化（首次默认浅色）；`App.vue` 补 `onShow` 同步主题及 H5 `.uni-tabbar` 深色样式覆盖，修复深色模式底栏透白；底部 tabBar 深浅双主题图标无裂图。
   - 核心逻辑零改动：331 条纯 CET-4 词库、SRS 1/2/4/7/15、本地存储、学习闭环、翻卡、记录统计与单测全部保留并通过；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；CDP 精确视口（390×844 / 1080×608）核验浅色桌面/移动、深色桌面/移动、我的页 5 张预览。
   - 备注：3 张高清 PNG 合计约 3.9MB；后续上传小程序体验版若受 2MB 主包限制，可改分包/托管或适度压缩，当前保留高清以对齐参考图质感。
+- **Wave 10（已完成，2026-12-25 去掉背景方框与模糊补丁 + 全屏固定铺底 + JPG 压缩至 <2MB）**：
+  - 背景层改为全屏固定铺满：`.scene` 使用 `position: fixed; inset: 0; z-index: -1; background-size: cover; background-position: center; width: 100vw; min-height: 100vh/100dvh`，`.page.index-page` 设 `isolation: isolate; background: transparent; max-width: none; padding: 0`，`html/page/body/#app` 的 margin/padding 清零并 `min-height: 100dvh`；移除固定裁剪容器、滤镜与外框阴影，桌面/移动均无中间竖条或上下灰白块。H5 通过 Vite 资源引用生成相对路径，小程序通过全屏固定 `<image mode="aspectFill">` 铺底（相对 `static/...` 路径）。
+  - 重做 `scripts/make-scene-assets.py`：浅色按行邻域插值去 UI 与虚线残影；深色从参考图干净外带重建夜空/水面基底，再按亮度差提取真实冰山、星光、水波反光图层并排除 UI 笔画，补全磨砂玻璃后柔润冰山体量，彻底消除原展示窗方框与周围模糊补丁。旧 3 张 PNG 删除，输出 `bg-light.jpg`（148KB）、`bg-dark.jpg`（73KB）、`isle-icon.jpg`（35KB）。
+  - 玻璃卡精修：浅色半透明白玻璃、26px 圆角、16px 模糊、1px 白/冰蓝高光边、多层柔和偏蓝阴影，深蓝加粗 `balance` + 音标/释义/例句，右侧柔和雾蓝环形进度；深色冰蓝细亮边 + 内微光玻璃卡与竖向发光进度；移动端卡片宽 `calc(100% - 48px)`、桌面内容上限 500px 居中。
+  - `ThemeToggle.vue` 改为清晰太阳（带 8 道光芒）/ 弯月 SVG（H5），小程序配同造型 PNG，42px 半透明玻璃底，localStorage 保持、首次默认浅色。
+  - 验证：`validate-vocab` 331 全 `cet4`、`test-engine` 6/6、`test-storage` 8/8 全通过；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；`dist/build/mp-weixin` 总大小 658KB（<2MB）；CDP 精确视口（390×844 / 1080×608）核验浅色移动/桌面、深色移动/桌面、我的页 5 张预览；`git status` / `git ls-files` 及全历史检查确认已检查无密钥/私有配置入库，无「词光/高考词汇」UI 残留。
 
 ## 9. 全量验收核对
 

@@ -1,9 +1,12 @@
 /* 全局基础样式：双主题玻璃风（浅色通透玻璃 / 深夜冰湖），令牌见 tokens.css */
+html,
 page,
 body,
 #app {
   margin: 0;
   padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg-page);
   color: var(--text-primary);
   font-family: var(--font-system);
