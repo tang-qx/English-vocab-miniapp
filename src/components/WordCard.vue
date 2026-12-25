@@ -11,7 +11,10 @@
           <text class="word-card__mode-text">{{ mode === 'new' ? '新词' : '复习' }}</text>
         </view>
         <view class="word-card__body">
-          <text class="word-card__word">{{ word.word }}</text>
+          <view class="word-card__word-row">
+            <text class="word-card__word">{{ word.word }}</text>
+            <pronounce-button :word="word.word" small />
+          </view>
           <text class="word-card__phonetic" v-if="word.phonetic">{{ word.phonetic }}</text>
           <text class="word-card__hint-text">轻触卡片，潜入词面之下</text>
         </view>
@@ -23,7 +26,10 @@
           <text class="word-card__mode-text">{{ mode === 'new' ? '新词' : '复习' }}</text>
         </view>
         <view class="word-card__body word-card__body--back">
-          <text class="word-card__back-word">{{ word.word }}</text>
+          <view class="word-card__back-row">
+            <text class="word-card__back-word">{{ word.word }}</text>
+            <pronounce-button :word="word.word" small />
+          </view>
           <view class="word-card__meaning">
             <text class="word-card__meaning-text">{{ word.meaning }}</text>
           </view>
@@ -45,6 +51,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import PronounceButton from './PronounceButton.vue'
 
 const props = defineProps({
   word: {
@@ -152,6 +159,14 @@ const levelLabel = computed(() => {
   justify-content: flex-start;
   padding-top: 18px;
   gap: 11px;
+}
+
+.word-card__word-row,
+.word-card__back-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
 }
 
 .word-card__word {

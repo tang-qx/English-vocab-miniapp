@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 22:38 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 22:58 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -133,6 +133,12 @@
   - `src/pages/index/index.vue`：`.top-bar` 增加 `/* #ifdef MP-WEIXIN */` 条件编译，小程序端改停左上角（`left:16px; right:auto`），H5 保持右上角（桌面端居中偏移也加 `#ifdef H5` 保护）；页面 `onShow` 时调用 `uni.getMenuButtonBoundingClientRect()` 动态把按钮纵向中心对齐右上角胶囊（`top = rect.top + (rect.height - 44)/2`，失败时回退 CSS `status-bar + 14px`），44px 点击热区、不遮挡「词落屿」标题；仅改布局，未改配色与业务逻辑，切换/记忆/首次浅色逻辑不变。
   - 构建验证：`npm.cmd run build:mp-weixin`（693KB < 2MB）与 `npm.cmd run build:h5` 均成功，产物 `index.wxss` 含左上角 `.top-bar{left:16px;right:auto}` 且无 H5 桌面偏移规则。
   - 校验与检查：词库 331 全 `cet4` 通过；`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 14/14 通过；`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；3 张参考原图仅在 `docs/ui-references/ref1~3.png`；无「词光/高考词汇」残留（仅 state.md 历史记录）；核心文件齐全。已检查无密钥/私有配置入库。
+- **Wave 17（已完成，2026-12-25 补齐单词发音入口与播放逻辑）**：
+  - 新增 `src/utils/speech.js`：有道发音 `https://dict.youdao.com/dictvoice?audio=<encodeURIComponent(word)>&type=2`，`uni.createInnerAudioContext()` 单实例复用；连续点击先 `stop` 再改 `src` 播放避免叠音；`onError` 静默降级不影响答题；提供 `stopSpeak()` / `destroySpeak()`。
+  - 新增 `src/components/PronounceButton.vue`：44px（小号 40px）点击热区、`catchtap` 阻止冒泡不触发翻卡；H5 用内联 SVG 跟随主题色，小程序用 `src/static/theme/speaker-dark.png` / `speaker-light.png`（暗色主题用冰白、浅色用深蓝，根路径 `/static/...`）。
+  - 接入位置：首页玻璃卡 `balance` 旁（`index.vue`，负外边距收紧视觉占位不改原布局，`onHide` 停止、`onUnload` 销毁）；学习/复习翻卡正面单词旁与背面单词旁（`WordCard.vue`）；`study.vue` 切题时 `stopSpeak()`、`onHide` 停止、`onUnload` 销毁。
+  - 校验：331 条全 CET-4 无错；`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 14/14 通过；`npm.cmd run build:mp-weixin` 与 `npm.cmd run build:h5` 成功，主包 706KB（<2MB），产物主题目录含 speaker 双色图标。未改词库/SRS/存储/记录统计/现有布局与配色。
+  - 安全与入库检查：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；全仓无 AppSecret/API Key/token/私钥；参考原图仅在 `docs/ui-references/ref1~3.png`；无「词光/高考词汇」残留；核心文件齐全。已检查无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -186,6 +192,7 @@
 | `main` | `6852fd0` | fix: replace wildcard selectors with explicit tag selectors for WXSS compatibility（Wave 14） |
 | `main` | `fe04e8e` | fix: use root-relative static paths and class-only component selectors for mini program（Wave 15） |
 | `main` | `b676aa4` | fix: move theme toggle to top-left on mp-weixin to avoid menu capsule（Wave 16） |
+| `main` | `PENDING` | feat: add word pronunciation button and InnerAudio playback（Wave 17） |
 
 ## 6. Worktree 记录
 

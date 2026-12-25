@@ -41,6 +41,7 @@
           <view class="preview-card__body">
             <view class="preview-card__head">
               <text class="preview-card__word">{{ previewWord.word }}</text>
+              <pronounce-button class="preview-card__speak" :word="previewWord.word" small />
               <text class="preview-card__phonetic" v-if="previewWord.phonetic">{{ previewWord.phonetic }}</text>
             </view>
             <text class="preview-card__meaning">{{ previewWord.meaning }}</text>
@@ -74,8 +75,9 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import ThemeToggle from '../../components/ThemeToggle.vue'
+import PronounceButton from '../../components/PronounceButton.vue'
 import vocab from '../../data/index.js'
 import { isDue, localToday } from '../../engine/srs.js'
 import { planSession } from '../../engine/session.js'
@@ -83,6 +85,7 @@ import * as repository from '../../storage/repository.js'
 import { localNowIso } from '../../utils/format.js'
 import { setPendingSession } from '../../utils/sessionBus.js'
 import { useTheme } from '../../utils/theme.js'
+import { destroySpeak, stopSpeak } from '../../utils/speech.js'
 import bgLight from '../../static/bg-light.jpg'
 import bgDark from '../../static/bg-dark.jpg'
 
@@ -163,6 +166,8 @@ function refresh() {
 }
 
 onShow(refresh)
+onHide(stopSpeak)
+onUnload(destroySpeak)
 
 function openRecords() {
   uni.switchTab({ url: '/pages/records/records' })
@@ -363,6 +368,13 @@ function startStudy() {
     inset 0 0 30px rgba(255, 255, 255, 0.52);
 }
 
+/* 发音按钮：44px 热区，用负外边距收紧视觉占位，不挤动原卡片排版 */
+.preview-card__speak {
+  align-self: center;
+  margin-left: -12px;
+  margin-right: -14px;
+}
+
 .preview-card__body {
   flex: 1;
   min-width: 0;
@@ -526,7 +538,14 @@ function startStudy() {
   text-align: center;
 }
 
-.theme-dark .preview-card__body {
+.theme-dark /* 发音按钮：44px 热区，用负外边距收紧视觉占位，不挤动原卡片排版 */
+.preview-card__speak {
+  align-self: center;
+  margin-left: -12px;
+  margin-right: -14px;
+}
+
+.preview-card__body {
   align-items: center;
   gap: 6px;
 }

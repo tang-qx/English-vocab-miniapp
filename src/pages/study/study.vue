@@ -65,6 +65,7 @@ import * as repository from '../../storage/repository.js'
 import { formatDurationSeconds, localNowIso } from '../../utils/format.js'
 import { clearPendingSession, getPendingSession, setResultSummary } from '../../utils/sessionBus.js'
 import { useTheme } from '../../utils/theme.js'
+import { destroySpeak, stopSpeak } from '../../utils/speech.js'
 
 const { themeClass } = useTheme()
 
@@ -132,8 +133,14 @@ onShow(() => {
   if (ready.value) resumeTimer()
 })
 
-onHide(stopTimer)
-onUnload(stopTimer)
+onHide(() => {
+  stopTimer()
+  stopSpeak()
+})
+onUnload(() => {
+  stopTimer()
+  destroySpeak()
+})
 
 function answer(result) {
   if (settling.value || !ready.value) return
@@ -145,6 +152,7 @@ function answer(result) {
     durationMs: Math.max(0, Date.now() - itemStart)
   }
   showMeaning.value = false
+  stopSpeak()
   currentIndex.value += 1
 
   if (currentIndex.value >= queue.value.length) {
