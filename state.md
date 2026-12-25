@@ -148,6 +148,10 @@
 | `main` | `be482ca` | docs: update state.md with Wave 7 fix records |
 | `main` | `f2d8f9a` | feat: align home visuals strictly to reference images（Wave 8） |
 | `main` | `c703acd` | feat: use reference-derived scene assets with DOM overlay（Wave 9） |
+| `main` | `f7c0ef7` | docs: update state.md with Wave 8 commit index |
+| `main` | `52b2e00` | chore: normalize .gitignore encoding |
+| `main` | `c099669` | docs: update state.md with Wave 9 commit index |
+| `main` | `0452284` | fix: fullscreen fixed scene, remove frame blur, refine glass card and compress assets（Wave 10） |
 
 ## 6. Worktree 记录
 
