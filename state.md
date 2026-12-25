@@ -212,7 +212,7 @@
 | `main` | `55b2856` | feat: add word pronunciation button and InnerAudio playback（Wave 17） |
 | `main` | `5ea0016` | docs: add H5 public URL to README（Wave 18） |
 | `main` | `cc8beaf` | fix: persist records via real storage driver on H5 and mp-weixin（Wave 19） |
-| `main` | `PENDING` | docs: add research index, UI notes, checklist, Q&A and test notes with 10 screenshots（Wave 20） |
+| `main` | `edfd8ce` | docs: add research index, UI notes, checklist, Q&A and test notes with 10 screenshots（Wave 20） |
 
 ## 6. Worktree 记录
 
