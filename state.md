@@ -194,7 +194,7 @@
 | `main` | `fe04e8e` | fix: use root-relative static paths and class-only component selectors for mini program（Wave 15） |
 | `main` | `b676aa4` | fix: move theme toggle to top-left on mp-weixin to avoid menu capsule（Wave 16） |
 | `main` | `55b2856` | feat: add word pronunciation button and InnerAudio playback（Wave 17） |
-| `main` | `PENDING` | docs: add H5 public URL to README（Wave 18） |
+| `main` | `5ea0016` | docs: add H5 public URL to README（Wave 18） |
 
 ## 6. Worktree 记录
 
