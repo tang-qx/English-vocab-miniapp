@@ -170,7 +170,7 @@
 | `main` | `0452284` | fix: fullscreen fixed scene, remove frame blur, refine glass card and compress assets（Wave 10） |
 | `main` | `67dab3a` | fix: remove vertical frame and blur, brighten glass card/button and clarify theme icons（Wave 11） |
 | `main` | `c6baba1` | feat: add exampleZh translations for 331 CET-4 words and show under examples（Wave 12） |
-| `main` | `PENDING` | fix: rebuild seamless dark night sky and balanced light water scene without exposure（Wave 13） |
+| `main` | `21fcf8b` | fix: rebuild seamless dark night sky and balanced light water scene without exposure（Wave 13） |
 
 ## 6. Worktree 记录
 
