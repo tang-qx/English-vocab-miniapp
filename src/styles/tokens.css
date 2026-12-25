@@ -28,15 +28,15 @@
 page,
 .theme-light {
   --bg-page: #EEF5FC;                       /* 淡蓝白水面 */
-  --bg-sky: #F7FBFF;                        /* 上方雾光 */
-  --water-top: #E8F2FC;                     /* 水面渐变起点 */
-  --water-bottom: #DCEBFA;                  /* 水面渐变终点 */
-  --bg-card: rgba(255, 255, 255, 0.78);     /* 通透但不发虚的玻璃卡 */
+  --bg-sky: #F5FAFF;                        /* 上方雾光 */
+  --water-top: #E2EFFB;                     /* 水面渐变起点 */
+  --water-bottom: #D2E5F8;                  /* 水面渐变终点 */
+  --bg-card: rgba(255, 255, 255, 0.74);     /* 通透但不发虚的玻璃卡 */
   --bg-card-strong: rgba(255, 255, 255, 0.94);
   --bg-tint: rgba(127, 179, 232, 0.15);     /* 浅雾蓝强调底 */
   --bg-tint-soft: rgba(127, 179, 232, 0.08);
   --glass-blur: blur(12px);                 /* 轻微模糊，保证文字清晰 */
-  --glass-border: rgba(255, 255, 255, 0.92);/* 玻璃高光边 */
+  --glass-border: rgba(255, 255, 255, 0.95);/* 玻璃高光边 */
 
   --accent: #7FB3E8;                        /* 雾蓝：主色、按钮、进度、正确态 */
   --accent-deep: #5C98D6;                   /* 雾蓝加深：按下、强调数字 */
@@ -54,9 +54,10 @@ page,
   --danger-bg: rgba(201, 123, 112, 0.14);
   --border: rgba(127, 179, 232, 0.22);
 
-  --shadow-card: 0 8px 26px rgba(127, 179, 232, 0.16); /* 柔和偏蓝，不厚重 */
+  --shadow-card: 0 10px 28px rgba(127, 179, 232, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85); /* 柔和偏蓝，不厚重 */
+  --shadow-btn: 0 8px 22px rgba(127, 179, 232, 0.30); /* 雾蓝胶囊按钮柔光阴影 */
   --glow: none;
-  --ring-track: rgba(127, 179, 232, 0.22);
+  --ring-track: rgba(127, 179, 232, 0.38); /* 参考图柔和雾蓝环 */
   --water-line: rgba(255, 255, 255, 0.85);  /* 水面波纹高光 */
   --water-line-soft: rgba(127, 179, 232, 0.14);
   --bubble: rgba(255, 255, 255, 0.55);
@@ -101,6 +102,7 @@ html[data-theme="dark"],
   --border: rgba(166, 205, 242, 0.18);
 
   --shadow-card: 0 8px 28px rgba(8, 20, 36, 0.38), 0 0 18px rgba(166, 205, 242, 0.12); /* 柔和偏蓝 + 微光 */
+  --shadow-btn: 0 8px 24px rgba(8, 20, 36, 0.24), 0 0 18px rgba(166, 205, 242, 0.45); /* 冰白蓝发光胶囊 */
   --glow: 0 0 14px rgba(166, 205, 242, 0.32); /* 星光 / 进度条少量柔光 */
   --ring-track: rgba(166, 205, 242, 0.20);
   --water-line: rgba(166, 205, 242, 0.24);

@@ -1,27 +1,45 @@
 <template>
   <view class="page index-page" :class="themeClass">
-    <!-- 背景层：淡蓝白水面 + 极淡波纹 / 少量气泡星光（纯 CSS，双端兼容） -->
+    <!-- 背景层：浅色淡蓝白天空→水面波纹；深色深夜冰湖+冰山剪影。纯 CSS 双端兼容 -->
     <view class="scene" aria-hidden="true">
       <view class="scene__sky"></view>
       <view class="scene__water"></view>
-      <view class="scene__moon"></view>
+
+      <!-- 浅色：水面柔光反光与轻波纹 -->
+      <view class="scene__glint scene__glint--1"></view>
+      <view class="scene__glint scene__glint--2"></view>
       <view class="scene__wave scene__wave--1"></view>
       <view class="scene__wave scene__wave--2"></view>
       <view class="scene__wave scene__wave--3"></view>
-      <view class="scene__bubble scene__bubble--1"></view>
-      <view class="scene__bubble scene__bubble--2"></view>
-      <view class="scene__bubble scene__bubble--3"></view>
-      <view class="scene__sparkle scene__sparkle--1 anim-twinkle"></view>
-      <view class="scene__sparkle scene__sparkle--2 anim-twinkle"></view>
-      <view class="scene__sparkle scene__sparkle--3 anim-twinkle"></view>
+
+      <!-- 深色：夜空暗圆、冰山剪影与湖面倒影 -->
+      <view class="scene__halo"></view>
+      <view class="scene__iceberg scene__iceberg--main">
+        <view class="scene__iceberg-face"></view>
+      </view>
+      <view class="scene__iceberg scene__iceberg--left"></view>
+      <view class="scene__iceberg scene__iceberg--right"></view>
+      <view class="scene__reflection scene__reflection--1"></view>
+      <view class="scene__reflection scene__reflection--2"></view>
+      <view class="scene__reflection scene__reflection--3"></view>
+
+      <!-- 少量透明气泡与星光（不堆雪花） -->
+      <view class="scene__bubble scene__bubble--1 bubble"></view>
+      <view class="scene__bubble scene__bubble--2 bubble"></view>
+      <view class="scene__bubble scene__bubble--3 bubble"></view>
+      <view class="scene__bubble scene__bubble--4 bubble"></view>
+      <view class="scene__sparkle scene__sparkle--1 sparkle anim-twinkle"></view>
+      <view class="scene__sparkle scene__sparkle--2 sparkle anim-twinkle"></view>
+      <view class="scene__sparkle scene__sparkle--3 sparkle anim-twinkle"></view>
+      <view class="scene__sparkle scene__sparkle--4 sparkle anim-twinkle"></view>
     </view>
 
-    <!-- 右上角仅保留主题切换按钮，不重复导航标题 -->
+    <!-- 右上角仅保留太阳/月亮主题切换，H5 首页无深色导航条与重复标题 -->
     <view class="top-bar">
       <theme-toggle />
     </view>
 
-    <!-- 顶部居中：圆形冰山封面 + 标题与氛围句 -->
+    <!-- 顶部居中：图1 圆形冰山封面（浅色）+ 干净两行标题（对齐图2/图3） -->
     <view class="hero anim-float-up">
       <view class="hero__cover">
         <image
@@ -36,29 +54,29 @@
           <view class="hero__ripple hero__ripple--inner"></view>
         </view>
       </view>
-
-      <text class="hero__title">词落屿</text>
-      <text class="hero__en">Words on the Isle</text>
-      <text class="hero__motto">Words beneath the surface.</text>
+      <text class="hero__title">Words beneath the surface</text>
       <text class="hero__motto-cn">每一个单词，都藏着一座冰山</text>
     </view>
 
-    <!-- 中间大玻璃单词卡：左侧示例词 + 右侧环形进度 -->
-    <view class="preview-card card-shadow anim-float-up">
-      <view class="preview-card__body">
-        <text class="preview-card__word">{{ previewWord.word }}</text>
-        <text class="preview-card__meaning">{{ previewWord.meaning }}</text>
-        <text class="preview-card__example" v-if="previewWord.example">{{ previewWord.example }}</text>
-      </view>
-      <view class="preview-card__ring" :style="{ backgroundImage: ringGradient }">
-        <view class="preview-card__ring-inner">
-          <text class="preview-card__ring-num">{{ islePercent }}<text class="preview-card__ring-unit">%</text></text>
-          <text class="preview-card__ring-label">已点亮</text>
+    <!-- 中间宽幅玻璃单词卡：浅色左文右环 / 深色居中文字 + 右侧竖向发光进度 -->
+    <view class="stage anim-float-up">
+      <view class="preview-card card-shadow">
+        <view class="preview-card__body">
+          <view class="preview-card__head">
+            <text class="preview-card__word">{{ previewWord.word }}</text>
+            <text class="preview-card__phonetic" v-if="previewWord.phonetic">{{ previewWord.phonetic }}</text>
+          </view>
+          <text class="preview-card__meaning">{{ previewWord.meaning }}</text>
+          <text class="preview-card__example" v-if="previewWord.example">{{ previewWord.example }}</text>
+        </view>
+        <view class="preview-card__ring" :style="{ backgroundImage: ringGradient }"></view>
+        <view class="preview-card__bar">
+          <view class="preview-card__bar-glow" :style="{ height: barHeight }"></view>
         </view>
       </view>
     </view>
 
-    <!-- 底部：开始学习按钮 + 今日学习记录小玻璃卡 -->
+    <!-- 底部：宽胶囊开始学习按钮 + 极淡一行今日记录入口 -->
     <view class="index-page__footer anim-float-up">
       <button
         class="btn-primary"
@@ -68,26 +86,8 @@
         @click="startStudy"
       >{{ hasPlan ? '开始学习' : '今日已完成' }}</button>
 
-      <view class="today-card card-shadow">
-        <view class="today-card__head">
-          <text class="today-card__title">今日学习记录</text>
-          <text class="today-card__date">{{ todayLabel }}</text>
-        </view>
-        <view v-if="todayRecords.length" class="today-card__list">
-          <view class="today-card__row" v-for="item in todayRecords.slice(-3)" :key="item.timestamp">
-            <text class="today-card__time">{{ formatTime(item.timestamp) }}</text>
-            <text class="today-card__content">{{ item.content }}</text>
-            <text class="today-card__result" :class="item.result === 'correct' ? 'today-card__result--ok' : 'today-card__result--no'">{{ item.result === 'correct' ? '已掌握' : '待巩固' }}</text>
-          </view>
-        </view>
-        <view v-else class="today-card__empty">
-          <view class="today-card__empty-icon"></view>
-          <text class="today-card__empty-text">今天还没有学习记录，开始第一个词吧</text>
-        </view>
-        <view class="today-card__foot">
-          <text>今日 {{ todayNewCount }} 新词 · {{ dueCount }} 待复习</text>
-          <text>已掌握 {{ masteredCount }} / {{ vocabTotal }}</text>
-        </view>
+      <view class="today-entry" hover-class="today-entry--active" @click="openRecords">
+        <text class="today-entry__text">今日学习记录 · 去记录页</text>
       </view>
     </view>
   </view>
@@ -101,7 +101,7 @@ import vocab from '../../data/index.js'
 import { isDue, localToday } from '../../engine/srs.js'
 import { planSession } from '../../engine/session.js'
 import * as repository from '../../storage/repository.js'
-import { formatTime, localNowIso } from '../../utils/format.js'
+import { localNowIso } from '../../utils/format.js'
 import { setPendingSession } from '../../utils/sessionBus.js'
 import { useTheme } from '../../utils/theme.js'
 
@@ -115,43 +115,36 @@ const records = ref([])
 const today = localToday()
 const vocabTotal = vocab.length
 
-const todayLabel = computed(() => {
-  const parts = today.split('-')
-  return `${Number(parts[1])}月${Number(parts[2])}日`
-})
-
 const currentPlan = computed(() => planSession({
   vocab,
   progressMap: progressMap.value,
   today
 }))
 
-const todayNewCount = computed(() => currentPlan.value.newWords.length)
 const hasPlan = computed(() => currentPlan.value.newWords.length + currentPlan.value.reviewWords.length > 0)
-
 const dueCount = computed(() => Object.values(progressMap.value).filter((p) => isDue(p, today)).length)
 const masteredCount = computed(() => Object.values(progressMap.value).filter((p) => p && p.stage >= 5).length)
 const islePercent = computed(() => vocabTotal ? Math.min(100, Math.round((masteredCount.value / vocabTotal) * 100)) : 0)
 
+// 浅色环形进度：轨道即柔和雾蓝（0% 时与图2 一致），有进度时弧线加深
 const ringGradient = computed(() => {
   const deg = Math.round((islePercent.value / 100) * 360)
   return `conic-gradient(from -90deg, var(--accent) 0deg, var(--accent) ${deg}deg, var(--ring-track) ${deg}deg, var(--ring-track) 360deg)`
 })
 
-// 首页示例词固定为 balance（优先取词库真实数据，严格对齐参考图文案）
+// 深色竖向发光进度：保底 24% 中央柔光段对齐图3，真实进度更高时随之增长
+const barHeight = computed(() => `${Math.max(24, islePercent.value)}%`)
+
+// 首页示例词固定为 balance（优先取词库真实数据，严格对齐参考图文案与音标）
 const previewWord = computed(() => {
   const entry = vocab.find((w) => w.word === 'balance')
-  if (entry) {
-    return {
-      word: entry.word,
-      meaning: 'n. 平衡；余额',
-      example: 'You must keep a balance.'
-    }
+  return {
+    word: entry?.word || 'balance',
+    phonetic: entry?.phonetic || '/ˈbæləns/',
+    meaning: 'n. 平衡；余额',
+    example: 'You must keep a balance.'
   }
-  return { word: 'balance', meaning: 'n. 平衡；余额', example: 'You must keep a balance.' }
 })
-
-const todayRecords = computed(() => repository.getRecordsByDay(today) || [])
 
 function refresh() {
   progressMap.value = repository.getAllProgress() || {}
@@ -159,6 +152,10 @@ function refresh() {
 }
 
 onShow(refresh)
+
+function openRecords() {
+  uni.switchTab({ url: '/pages/records/records' })
+}
 
 function startStudy() {
   const planned = planSession({ vocab, progressMap: progressMap.value, today })
@@ -173,21 +170,26 @@ function startStudy() {
 </script>
 
 <style>
-.index-page {
+/* ============================================================
+ * 首页视觉：严格对齐图2（浅色）/ 图3（深色）
+ * 桌面端最大宽度按参考图比例居中，移动端单列居中，一屏一个重点
+ * ============================================================ */
+.page.index-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-section);
-  justify-content: space-between;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
   overflow: hidden;
   min-height: 100vh;
+  padding: 64px var(--space-page) 26px;
 }
 
-/* 首页使用独立水面场景，关闭通用底部弧装饰避免叠加 */
 .index-page::after {
   display: none;
 }
 
-/* 背景装饰层：不遮挡内容 */
+/* ---------- 背景场景 ---------- */
 .scene {
   position: absolute;
   left: 0;
@@ -204,7 +206,7 @@ function startStudy() {
   left: 0;
   right: 0;
   top: 0;
-  height: 62%;
+  height: 72%;
   background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-page) 100%);
 }
 
@@ -213,14 +215,23 @@ function startStudy() {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 38%;
+  height: 28%;
   background: linear-gradient(180deg, var(--water-top) 0%, var(--water-bottom) 100%);
 }
 
-/* 深色模式顶部暗月/冰山剪影，浅色模式隐藏 */
-.scene__moon {
-  display: none;
+/* 浅色：水平柔光反光 */
+.scene__glint {
+  position: absolute;
+  left: 50%;
+  width: 68%;
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent 0%, var(--water-line) 50%, transparent 100%);
+  opacity: 0.7;
 }
+
+.scene__glint--1 { bottom: 21%; }
+.scene__glint--2 { bottom: 14%; width: 82%; opacity: 0.45; }
 
 .scene__wave {
   position: absolute;
@@ -228,87 +239,76 @@ function startStudy() {
   width: 150%;
   border-radius: 50%;
   border-top: 1px solid var(--water-line);
-  opacity: 0.7;
+  opacity: 0.6;
 }
 
 .scene__wave--1 {
-  height: 90px;
-  bottom: 42px;
-  opacity: 0.8;
-  animation: wave-drift 15s ease-in-out infinite;
+  height: 80px;
+  bottom: 16%;
+  animation: wave-drift 16s ease-in-out infinite;
 }
 
 .scene__wave--2 {
-  height: 110px;
-  bottom: 10px;
-  opacity: 0.5;
-  animation: wave-drift 19s ease-in-out infinite reverse;
+  height: 104px;
+  bottom: 4%;
+  opacity: 0.45;
+  animation: wave-drift 20s ease-in-out infinite reverse;
 }
 
 .scene__wave--3 {
-  height: 66px;
-  bottom: 74px;
-  opacity: 0.45;
-  animation: wave-drift 13s ease-in-out infinite;
+  height: 60px;
+  bottom: 24%;
+  opacity: 0.35;
+  animation: wave-drift 14s ease-in-out infinite;
 }
 
-.scene__bubble--1 {
-  width: 16px;
-  height: 16px;
-  left: 12%;
-  top: 32%;
-  animation-delay: 0s;
+/* 深色专属：暗夜光晕、冰山剪影与湖面倒影（浅色隐藏） */
+.scene__halo,
+.scene__iceberg,
+.scene__reflection {
+  display: none;
 }
 
-.scene__bubble--2 {
-  width: 9px;
-  height: 9px;
-  right: 12%;
-  top: 24%;
-  animation-delay: 1.4s;
-}
+.scene__bubble--1 { width: 16px; height: 16px; left: 10%; top: 30%; animation-delay: 0s; }
+.scene__bubble--2 { width: 9px; height: 9px; right: 11%; top: 22%; animation-delay: 1.4s; }
+.scene__bubble--3 { width: 12px; height: 12px; right: 13%; bottom: 20%; animation-delay: 2.8s; }
+.scene__bubble--4 { width: 7px; height: 7px; left: 16%; bottom: 27%; animation-delay: 2s; }
 
-.scene__bubble--3 {
-  width: 12px;
-  height: 12px;
-  right: 15%;
-  bottom: 22%;
-  animation-delay: 2.8s;
-}
-
-.scene__sparkle--1 { left: 14%; top: 20%; animation-delay: 0s; }
-.scene__sparkle--2 { right: 14%; top: 38%; animation-delay: 1s; }
-.scene__sparkle--3 { left: 22%; bottom: 26%; animation-delay: 1.8s; }
+.scene__sparkle--1 { left: 16%; top: 24%; animation-delay: 0s; }
+.scene__sparkle--2 { right: 15%; top: 36%; animation-delay: 1s; }
+.scene__sparkle--3 { left: 20%; bottom: 24%; animation-delay: 1.8s; }
+.scene__sparkle--4 { right: 22%; bottom: 30%; animation-delay: 0.6s; }
 
 .top-bar,
 .hero,
-.preview-card,
+.stage,
 .index-page__footer {
   position: relative;
   z-index: 1;
 }
 
 .top-bar {
+  position: absolute;
+  top: calc(var(--status-bar-height, 0px) + 12px);
+  right: 16px;
   display: flex;
-  align-items: center;
   justify-content: flex-end;
-  padding-top: calc(var(--status-bar-height, 0px) + 6px);
 }
 
+/* ---------- 顶部 hero ---------- */
 .hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 4px;
   text-align: center;
 }
 
 .hero__cover {
-  width: 96px;
-  height: 96px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: var(--shadow-card), var(--glow);
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--cover-ring);
 }
 
@@ -340,28 +340,12 @@ function startStudy() {
 .hero__ripple--inner { width: 28px; height: 28px; opacity: 0.9; }
 
 .hero__title {
-  margin-top: 16px;
-  font-size: 26px;
-  font-weight: 500;
+  margin-top: 14px;
+  font-size: 25px;
+  font-weight: 600;
   color: var(--text-primary);
-  letter-spacing: 3px;
+  letter-spacing: 0.2px;
   line-height: 1.3;
-}
-
-.hero__en {
-  margin-top: 4px;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--accent-deep);
-  letter-spacing: 2px;
-}
-
-.hero__motto {
-  margin-top: 10px;
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--text-primary);
-  letter-spacing: 0.3px;
 }
 
 .hero__motto-cn {
@@ -369,16 +353,23 @@ function startStudy() {
   font-size: 12px;
   font-weight: 400;
   color: var(--text-secondary);
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
+  line-height: 1.5;
 }
 
-/* 中间大玻璃单词卡 + 右侧环形进度 */
+/* ---------- 中间玻璃单词卡 ---------- */
+.stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
 .preview-card {
   width: 100%;
   background: var(--bg-card);
   border-radius: var(--radius-card);
   border: 0.5px solid var(--glass-border);
-  padding: 28px 22px;
+  padding: 24px 22px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -390,80 +381,66 @@ function startStudy() {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 7px;
+}
+
+.preview-card__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .preview-card__word {
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.25;
+  line-height: 1.2;
   word-break: break-word;
 }
 
+.preview-card__phonetic {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-hint);
+  line-height: 1.4;
+}
+
 .preview-card__meaning {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 400;
   color: var(--text-primary);
   line-height: 1.5;
 }
 
 .preview-card__example {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--text-secondary);
   line-height: 1.5;
 }
 
+/* 浅色：右侧柔和雾蓝环形进度（透明内孔，不遮玻璃质感） */
 .preview-card__ring {
   flex: none;
-  width: 82px;
-  height: 82px;
+  width: 86px;
+  height: 86px;
   border-radius: 50%;
-  background-color: var(--ring-track);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--glow);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
 }
 
-.preview-card__ring-inner {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--bg-card-strong);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
+/* 深色：右侧竖向发光进度（浅色隐藏） */
+.preview-card__bar {
+  display: none;
 }
 
-.preview-card__ring-num {
-  font-size: 17px;
-  font-weight: 500;
-  color: var(--accent-deep);
-  line-height: 1.2;
-}
-
-.preview-card__ring-unit {
-  font-size: 10px;
-  font-weight: 400;
-}
-
-.preview-card__ring-label {
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--text-hint);
-}
-
-/* 底部开始学习按钮 + 今日学习记录小玻璃卡 */
+/* ---------- 底部按钮与极淡记录入口 ---------- */
 .index-page__footer {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding-bottom: 20px;
 }
 
 .btn-primary {
@@ -478,8 +455,8 @@ function startStudy() {
   font-size: 16px;
   font-weight: 500;
   letter-spacing: 1px;
-  box-shadow: var(--shadow-card);
-  transition: background var(--motion-fast) ease;
+  box-shadow: var(--shadow-btn);
+  transition: background var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
 }
 
 .btn-primary::after {
@@ -496,110 +473,317 @@ function startStudy() {
   box-shadow: none;
 }
 
-.today-card {
-  width: 100%;
-  background: var(--bg-card);
-  border-radius: var(--radius-card);
-  border: 0.5px solid var(--glass-border);
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.today-entry {
+  padding: 2px 12px;
 }
 
-.today-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.today-card__title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.today-card__date {
+.today-entry__text {
   font-size: 11px;
   font-weight: 400;
   color: var(--text-hint);
+  opacity: 0.8;
+  letter-spacing: 0.4px;
 }
 
-.today-card__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.today-entry--active .today-entry__text {
+  opacity: 1;
 }
 
-.today-card__row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 8px;
-  border-top: 0.5px solid var(--border);
+/* ============================================================
+ * 深色首页：严格对齐图3（深夜冰湖 / 冰山剪影 / 发光玻璃卡 / 竖向发光进度）
+ * ============================================================ */
+.theme-dark .scene__sky {
+  background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-page) 100%);
 }
 
-.today-card__time {
-  flex: none;
-  font-size: 11px;
-  color: var(--text-hint);
+.theme-dark .scene__water {
+  height: 36%;
+  background: linear-gradient(180deg, var(--water-top) 0%, var(--water-bottom) 100%);
 }
 
-.today-card__content {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.theme-dark .scene__glint,
+.theme-dark .scene__wave {
+  display: none;
 }
 
-.today-card__result {
-  flex: none;
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-}
-
-.today-card__result--ok {
-  color: var(--accent-deep);
-  background: var(--bg-tint);
-}
-
-.today-card__result--no {
-  color: var(--danger);
-  background: var(--danger-bg);
-}
-
-.today-card__empty {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-}
-
-.today-card__empty-icon {
-  flex: none;
-  width: 22px;
-  height: 22px;
+.theme-dark .scene__halo {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: -200px;
+  width: 420px;
+  height: 420px;
+  transform: translateX(-50%);
   border-radius: 50%;
-  border: 1px solid var(--water-line);
-  background: var(--bg-tint-soft);
+  background: radial-gradient(circle at 50% 52%, #0D1826 0%, #121F30 68%, rgba(18, 31, 48, 0) 70%);
 }
 
-.today-card__empty-text {
-  font-size: 12px;
-  color: var(--text-secondary);
+.theme-dark .scene__iceberg {
+  display: block;
+  position: absolute;
+  background: linear-gradient(135deg, #DCEBF9 0%, #A9C8E4 52%, #729AC0 100%);
 }
 
-.today-card__foot {
-  display: flex;
+.theme-dark .scene__iceberg--main {
+  left: 50%;
+  top: 7%;
+  width: 230px;
+  height: 128px;
+  transform: translateX(-50%);
+  clip-path: polygon(50% 0%, 58% 12%, 66% 32%, 84% 68%, 100% 90%, 86% 100%, 14% 100%, 0% 90%, 20% 62%, 38% 24%);
+  opacity: 0.48;
+}
+
+.theme-dark .scene__iceberg-face {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 88%);
+  clip-path: polygon(0 0, 16% 32%, 68% 68%, 100% 90%, 72% 100%, 0 100%);
+}
+
+.theme-dark .scene__iceberg--left {
+  left: -4%;
+  top: 57%;
+  width: 150px;
+  height: 58px;
+  clip-path: polygon(42% 0%, 100% 78%, 84% 100%, 10% 100%, 0% 78%);
+  opacity: 0.30;
+}
+
+.theme-dark .scene__iceberg--right {
+  right: -4%;
+  top: 58%;
+  width: 160px;
+  height: 54px;
+  clip-path: polygon(55% 0%, 100% 82%, 92% 100%, 14% 100%, 0% 82%);
+  opacity: 0.30;
+}
+
+.theme-dark .scene__reflection {
+  display: block;
+  position: absolute;
+  left: 50%;
+  width: 72%;
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent 0%, var(--water-line) 50%, transparent 100%);
+  opacity: 0.5;
+}
+
+.theme-dark .scene__reflection--1 { bottom: 23%; }
+.theme-dark .scene__reflection--2 { bottom: 17%; width: 56%; opacity: 0.35; }
+.theme-dark .scene__reflection--3 { bottom: 11%; width: 80%; opacity: 0.25; }
+
+/* 深色下隐藏圆形封面，由背景大冰山剪影承接图3顶部视觉 */
+.theme-dark .hero__cover {
+  display: none;
+}
+
+.theme-dark .hero__title {
+  margin-top: 0;
+  font-size: 24px;
+  font-weight: 500;
+  color: #F1F7FE;
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 14px rgba(10, 20, 34, 0.65), 0 0 18px rgba(166, 205, 242, 0.18);
+}
+
+.theme-dark .hero__motto-cn {
+  color: rgba(205, 226, 246, 0.78);
+  text-shadow: 0 1px 10px rgba(10, 20, 34, 0.72);
+}
+
+/* 深色玻璃卡：居中文字 + 冰蓝亮边内微光 */
+.theme-dark .preview-card {
+  background: rgba(34, 54, 78, 0.60);
+  border: 1px solid rgba(166, 205, 242, 0.42);
+  box-shadow: 0 10px 30px rgba(8, 20, 36, 0.36), 0 0 22px rgba(166, 205, 242, 0.16), inset 0 1px 0 rgba(230, 244, 255, 0.24);
+  padding: 24px 28px;
+  min-height: 158px;
+  text-align: center;
+}
+
+.theme-dark .preview-card__body {
   align-items: center;
-  justify-content: space-between;
-  padding-top: 8px;
-  border-top: 0.5px solid var(--border);
-  font-size: 11px;
-  color: var(--text-hint);
+  gap: 6px;
+}
+
+.theme-dark .preview-card__head {
+  justify-content: center;
+}
+
+.theme-dark .preview-card__word {
+  font-size: 38px;
+  font-weight: 500;
+  color: #F4F9FF;
+}
+
+.theme-dark .preview-card__phonetic {
+  color: rgba(196, 220, 242, 0.72);
+}
+
+.theme-dark .preview-card__meaning {
+  font-size: 15px;
+  color: #E6F2FD;
+}
+
+.theme-dark .preview-card__example {
+  font-size: 13px;
+  color: rgba(205, 225, 244, 0.82);
+}
+
+.theme-dark .preview-card__ring {
+  display: none;
+}
+
+.theme-dark .preview-card__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 9px;
+  height: 150px;
+  border-radius: 999px;
+  background: rgba(166, 205, 242, 0.26);
+  box-shadow: 0 0 12px rgba(166, 205, 242, 0.24), inset 0 0 4px rgba(230, 244, 255, 0.22);
+}
+
+.theme-dark .preview-card__bar-glow {
+  width: 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(166, 205, 242, 0.1) 0%, #CBE7FF 50%, rgba(166, 205, 242, 0.1) 100%);
+  box-shadow: 0 0 14px rgba(166, 205, 242, 0.8), 0 0 26px rgba(166, 205, 242, 0.42);
+}
+
+.theme-dark .btn-primary {
+  background: linear-gradient(180deg, #DDEEFF 0%, #A9D0F3 100%);
+  color: #16283B;
+  box-shadow: 0 0 18px rgba(166, 205, 242, 0.45), 0 8px 24px rgba(8, 20, 36, 0.24);
+}
+
+.theme-dark .today-entry__text {
+  color: rgba(196, 220, 242, 0.55);
+}
+
+/* ============================================================
+ * 桌面端：场景全幅铺开（淡蓝白天空→水面 / 深夜冰湖），内容按图2比例居中
+ * ============================================================ */
+@media (min-width: 520px) {
+  .page.index-page {
+    max-width: none;
+    padding: 32px 24px 16px;
+    gap: 26px;
+  }
+
+  .scene {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .top-bar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(480px, 100%);
+    padding-right: 4px;
+  }
+
+  .hero,
+  .stage,
+  .index-page__footer {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .hero__cover {
+    width: 100px;
+    height: 100px;
+  }
+
+  .hero__title {
+    margin-top: 14px;
+    font-size: 34px;
+  }
+
+  .hero__motto-cn {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .preview-card {
+    min-height: 180px;
+    padding: 30px 36px;
+    gap: 24px;
+  }
+
+  .preview-card__word {
+    font-size: 48px;
+  }
+
+  .preview-card__phonetic {
+    font-size: 15px;
+  }
+
+  .preview-card__meaning {
+    font-size: 18px;
+  }
+
+  .preview-card__example {
+    font-size: 15px;
+  }
+
+  .preview-card__ring {
+    width: 110px;
+    height: 110px;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+  }
+
+  .btn-primary {
+    width: 230px;
+    height: 54px;
+    line-height: 54px;
+    font-size: 18px;
+  }
+
+  .theme-dark .scene__halo {
+    top: -250px;
+    width: 480px;
+    height: 480px;
+  }
+
+  .theme-dark .scene__iceberg--main {
+    top: 0;
+    width: 250px;
+    height: 118px;
+    opacity: 0.45;
+  }
+
+  .theme-dark .hero__title {
+    font-size: 32px;
+  }
+
+  .theme-dark .preview-card {
+    max-width: 340px;
+    min-height: 180px;
+    padding: 28px 34px;
+  }
+
+  .theme-dark .preview-card__word {
+    font-size: 44px;
+  }
+
+  .theme-dark .preview-card__bar {
+    height: 180px;
+    width: 10px;
+  }
+
+  .theme-dark .preview-card__bar-glow {
+    width: 10px;
+  }
 }
 </style>

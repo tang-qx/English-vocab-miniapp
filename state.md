@@ -86,6 +86,12 @@
   - 词库 `src/data/vocab.json` 331 条 level 全统一为 `cet4`（校验脚本通过，SRS/存储/单测未动）；「我的」页与 `WordCard` 等级标签只显示 CET-4，不再出现高考/核心高频混合分类。
   - 清理无用残留：`.gitignore` 补 `.preview/`；无旧 `miniprogram/`、quickstart 页面、旧名/密钥文件。
   - 保留单测全通过（词库 331、engine、storage）；53 处 import 零缺失；双端构建均成功；Edge 无头截图核验浅色/深色首页、我的页、今日学习记录均对齐参考图。
+- **Wave 8（已完成，2026-12-25 严格以浅色/深色参考图为基准精修首页视觉，核心逻辑零改动）**：
+  - 浅色首页严格对齐图2：淡蓝白天空→浅蓝水面波纹（细微水平反光、4 个透明气泡与 4 颗小星光，无雪花/多余插画）；顶部居中圆形图1 冰山封面（桌面 100px / 移动 84px）+ 干净两行「Words beneath the surface」/「每一个单词，都藏着一座冰山」，删除重复中文主标题、英文小标与多余空行；宽幅居中玻璃卡（桌面 480px 上限）左列固定 `balance` + 音标 `/ˈbæləns/` + `n. 平衡；余额` + `You must keep a balance.`，右侧柔和雾蓝环形进度（CSS mask 透明内孔、无数字遮挡）；底部雾蓝胶囊「开始学习」；「今日学习记录」缩为极淡一行入口「今日学习记录 · 去记录页」跳转记录页，首页一屏一个重点。
+  - 深色首页严格对齐图3：深灰蓝湖面/夜空（非纯黑）、暗夜光晕、圆润冰山剪影与湖面波纹倒影、少量星光；冰蓝细亮边 + 内微光半透明玻璃卡（文字居中、清晰不发虚）、右侧竖向发光进度条、冰白蓝发光胶囊按钮；深色下隐藏圆形封面，由大冰山剪影承接顶部视觉。
+  - 双主题继续由 `tokens.css` CSS 变量 + `html[data-theme="light"|"dark"]` / `.theme-light|.theme-dark` 驱动，新增 `--shadow-btn`；右上角太阳/月亮按钮、`localStorage` 持久化（首次默认浅色）；动效 200–300ms 克制；桌面端背景全幅铺开、内容最大宽居中，移动端单列居中。
+  - 保留 331 条 CET-4 词库、SRS 1/2/4/7/15、本地存储、学习闭环、翻卡、记录统计、单测与双主题 tabBar 图标（无裂图）；`.gitignore` 去 UTF-8 BOM 并逐项核对敏感忽略规则。
+  - 验证：`validate-vocab` 331 条全 `cet4`、`test-engine` 6/6、`test-storage` 8/8 全通过；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；CDP 精确视口（390×844 移动端 / 1080×680 桌面端）核验浅色首页、深色首页、我的页预览均严格对齐参考图；`git status` / `git ls-files` 及全历史检查确认无密钥、`.env*` 或 `project.private.config.json` 入库。
 
 ## 9. 全量验收核对
 
@@ -126,6 +132,8 @@
 | `main` | `51315ac` | feat: refactor home to reference layout, polish dual-theme glass, unify iceberg copy（Wave 6） |
 | `main` | `a2a290c` | docs: update state.md with Wave 6 records |
 | `main` | `59e9f7e` | fix: restore tabbar icons, remove duplicate title, align reference layout and unify CET-4 vocab（Wave 7） |
+| `main` | `be482ca` | docs: update state.md with Wave 7 fix records |
+| `main` | Wave 8 | feat: align home visuals strictly to reference images（Wave 8） |
 
 ## 6. Worktree 记录
 
