@@ -175,7 +175,7 @@
 | `main` | `67dab3a` | fix: remove vertical frame and blur, brighten glass card/button and clarify theme icons（Wave 11） |
 | `main` | `c6baba1` | feat: add exampleZh translations for 331 CET-4 words and show under examples（Wave 12） |
 | `main` | `21fcf8b` | fix: rebuild seamless dark night sky and balanced light water scene without exposure（Wave 13） |
-| `main` | `PENDING` | fix: replace wildcard selectors with explicit tag selectors for WXSS compatibility（Wave 14） |
+| `main` | `6852fd0` | fix: replace wildcard selectors with explicit tag selectors for WXSS compatibility（Wave 14） |
 
 ## 6. Worktree 记录
 
