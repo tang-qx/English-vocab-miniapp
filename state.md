@@ -133,7 +133,7 @@
 | `main` | `a2a290c` | docs: update state.md with Wave 6 records |
 | `main` | `59e9f7e` | fix: restore tabbar icons, remove duplicate title, align reference layout and unify CET-4 vocab（Wave 7） |
 | `main` | `be482ca` | docs: update state.md with Wave 7 fix records |
-| `main` | Wave 8 | feat: align home visuals strictly to reference images（Wave 8） |
+| `main` | `f2d8f9a` | feat: align home visuals strictly to reference images（Wave 8） |
 
 ## 6. Worktree 记录
 
