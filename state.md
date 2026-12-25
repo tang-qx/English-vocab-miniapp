@@ -92,6 +92,13 @@
   - 双主题继续由 `tokens.css` CSS 变量 + `html[data-theme="light"|"dark"]` / `.theme-light|.theme-dark` 驱动，新增 `--shadow-btn`；右上角太阳/月亮按钮、`localStorage` 持久化（首次默认浅色）；动效 200–300ms 克制；桌面端背景全幅铺开、内容最大宽居中，移动端单列居中。
   - 保留 331 条 CET-4 词库、SRS 1/2/4/7/15、本地存储、学习闭环、翻卡、记录统计、单测与双主题 tabBar 图标（无裂图）；`.gitignore` 去 UTF-8 BOM 并逐项核对敏感忽略规则。
   - 验证：`validate-vocab` 331 条全 `cet4`、`test-engine` 6/6、`test-storage` 8/8 全通过；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；CDP 精确视口（390×844 移动端 / 1080×680 桌面端）核验浅色首页、深色首页、我的页预览均严格对齐参考图；`git status` / `git ls-files` 及全历史检查确认无密钥、`.env*` 或 `project.private.config.json` 入库。
+- **Wave 9（已完成，2026-12-25 改为「参考图底图/分层素材 + 真实 DOM 交互组件叠加」）**：
+  - 彻底移除首页纯 CSS 几何冰山、三角、波纹、星光与气泡场景，改为参考原图修复底图 + `<image mode="aspectFill">` 铺底（双端兼容，小程序 WXSS 不支持本地路径 background-image）。
+  - 新增可复现脚本 `scripts/make-scene-assets.py`（Pillow + OpenCV 分块定向插值 / 羽化 / 冰山光影柔化），由用户上传的 3 张参考原图生成 3 份高清分层素材：`src/static/bg-light.png`（2048×1088，擦除原图中央 UI，保留淡蓝白天空、真实水波反光、气泡星光）、`src/static/bg-dark.png`（2048×1088，擦除展示窗框/红绿灯/标题/卡片文字/按钮/竖向进度条，保留深灰蓝夜空、大暗圆、漂浮冰山、水波倒影、星光）、`src/static/isle-icon.png`（1240×1244，图1 圆形冰山封面原图）。
+  - 首页严格 1:1 DOM 叠加：顶部圆形封面 +「词落屿」/ `Words on the Isle` / `Words beneath the surface.` /「每一个单词，都藏着一座冰山」四层干净居中；中间磨砂玻璃卡（多层柔和渐变、细白/冰蓝内发光边、柔和偏蓝阴影，左侧固定 `balance` + 音标 `/ˈbæləns/` + `n. 平衡；余额` + `You must keep a balance.`，右侧雾蓝环形/深色竖向发光进度）；底部雾蓝/冰蓝发光胶囊「开始学习」；今日学习记录缩为极淡一行入口。深色下隐藏圆形封面，由底图真实冰山承接图3顶部视觉。
+  - 双主题 `tokens.css` CSS 变量 + `html[data-theme]` / `.theme-light|.theme-dark`，右上角太阳/月亮切换并 `localStorage` 持久化（首次默认浅色）；`App.vue` 补 `onShow` 同步主题及 H5 `.uni-tabbar` 深色样式覆盖，修复深色模式底栏透白；底部 tabBar 深浅双主题图标无裂图。
+  - 核心逻辑零改动：331 条纯 CET-4 词库、SRS 1/2/4/7/15、本地存储、学习闭环、翻卡、记录统计与单测全部保留并通过；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；CDP 精确视口（390×844 / 1080×608）核验浅色桌面/移动、深色桌面/移动、我的页 5 张预览。
+  - 备注：3 张高清 PNG 合计约 3.9MB；后续上传小程序体验版若受 2MB 主包限制，可改分包/托管或适度压缩，当前保留高清以对齐参考图质感。
 
 ## 9. 全量验收核对
 
@@ -134,6 +141,7 @@
 | `main` | `59e9f7e` | fix: restore tabbar icons, remove duplicate title, align reference layout and unify CET-4 vocab（Wave 7） |
 | `main` | `be482ca` | docs: update state.md with Wave 7 fix records |
 | `main` | `f2d8f9a` | feat: align home visuals strictly to reference images（Wave 8） |
+| `main` | Wave 9 | feat: use reference-derived scene assets with DOM overlay（Wave 9） |
 
 ## 6. Worktree 记录
 

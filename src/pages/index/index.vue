@@ -1,37 +1,12 @@
 <template>
   <view class="page index-page" :class="themeClass">
-    <!-- 背景层：浅色淡蓝白天空→水面波纹；深色深夜冰湖+冰山剪影。纯 CSS 双端兼容 -->
+    <!-- 场景底图：由参考原图去 UI 修复而成（非 CSS 几何重画），双端 <image> 兼容 -->
     <view class="scene" aria-hidden="true">
-      <view class="scene__sky"></view>
-      <view class="scene__water"></view>
-
-      <!-- 浅色：水面柔光反光与轻波纹 -->
-      <view class="scene__glint scene__glint--1"></view>
-      <view class="scene__glint scene__glint--2"></view>
-      <view class="scene__wave scene__wave--1"></view>
-      <view class="scene__wave scene__wave--2"></view>
-      <view class="scene__wave scene__wave--3"></view>
-
-      <!-- 深色：夜空暗圆、冰山剪影与湖面倒影 -->
-      <view class="scene__halo"></view>
-      <view class="scene__iceberg scene__iceberg--main">
-        <view class="scene__iceberg-face"></view>
-      </view>
-      <view class="scene__iceberg scene__iceberg--left"></view>
-      <view class="scene__iceberg scene__iceberg--right"></view>
-      <view class="scene__reflection scene__reflection--1"></view>
-      <view class="scene__reflection scene__reflection--2"></view>
-      <view class="scene__reflection scene__reflection--3"></view>
-
-      <!-- 少量透明气泡与星光（不堆雪花） -->
-      <view class="scene__bubble scene__bubble--1 bubble"></view>
-      <view class="scene__bubble scene__bubble--2 bubble"></view>
-      <view class="scene__bubble scene__bubble--3 bubble"></view>
-      <view class="scene__bubble scene__bubble--4 bubble"></view>
-      <view class="scene__sparkle scene__sparkle--1 sparkle anim-twinkle"></view>
-      <view class="scene__sparkle scene__sparkle--2 sparkle anim-twinkle"></view>
-      <view class="scene__sparkle scene__sparkle--3 sparkle anim-twinkle"></view>
-      <view class="scene__sparkle scene__sparkle--4 sparkle anim-twinkle"></view>
+      <image
+        class="scene__bg"
+        :src="bgImage"
+        mode="aspectFill"
+      />
     </view>
 
     <!-- 右上角仅保留太阳/月亮主题切换，H5 首页无深色导航条与重复标题 -->
@@ -39,7 +14,7 @@
       <theme-toggle />
     </view>
 
-    <!-- 顶部居中：图1 圆形冰山封面（浅色）+ 干净两行标题（对齐图2/图3） -->
+    <!-- 顶部居中：图1 圆形冰山封面 + 干净品牌层级 -->
     <view class="hero anim-float-up">
       <view class="hero__cover">
         <image
@@ -54,11 +29,13 @@
           <view class="hero__ripple hero__ripple--inner"></view>
         </view>
       </view>
-      <text class="hero__title">Words beneath the surface</text>
+      <text class="hero__brand">词落屿</text>
+      <text class="hero__en">Words on the Isle</text>
+      <text class="hero__title">Words beneath the surface.</text>
       <text class="hero__motto-cn">每一个单词，都藏着一座冰山</text>
     </view>
 
-    <!-- 中间宽幅玻璃单词卡：浅色左文右环 / 深色居中文字 + 右侧竖向发光进度 -->
+    <!-- 中间宽幅 DOM 玻璃单词卡：浅色左文右环 / 深色居中文字 + 右侧发光进度 -->
     <view class="stage anim-float-up">
       <view class="preview-card card-shadow">
         <view class="preview-card__body">
@@ -105,10 +82,11 @@ import { localNowIso } from '../../utils/format.js'
 import { setPendingSession } from '../../utils/sessionBus.js'
 import { useTheme } from '../../utils/theme.js'
 
-const { themeClass } = useTheme()
+const { themeClass, isDark } = useTheme()
 
-// 正式封面图素材（图1 圆形冰山 WORDS 封面），留空则回退内置 CSS 水面
-const coverImage = '/static/cover/words-isle.jpg'
+// 底图与圆形封面均为参考原图制作的分层素材（src/static/），非 CSS 几何重画
+const bgImage = computed(() => isDark.value ? '/static/bg-dark.png' : '/static/bg-light.png')
+const coverImage = '/static/isle-icon.png'
 
 const progressMap = ref({})
 const records = ref([])
@@ -132,7 +110,7 @@ const ringGradient = computed(() => {
   return `conic-gradient(from -90deg, var(--accent) 0deg, var(--accent) ${deg}deg, var(--ring-track) ${deg}deg, var(--ring-track) 360deg)`
 })
 
-// 深色竖向发光进度：保底 24% 中央柔光段对齐图3，真实进度更高时随之增长
+// 深色竖向发光进度：保底 24% 中央柔光段对齐参考图，真实进度更高时随之增长
 const barHeight = computed(() => `${Math.max(24, islePercent.value)}%`)
 
 // 首页示例词固定为 balance（优先取词库真实数据，严格对齐参考图文案与音标）
@@ -171,25 +149,25 @@ function startStudy() {
 
 <style>
 /* ============================================================
- * 首页视觉：严格对齐图2（浅色）/ 图3（深色）
- * 桌面端最大宽度按参考图比例居中，移动端单列居中，一屏一个重点
+ * 首页视觉：参考图底图（bg-light / bg-dark）+ 真实 DOM 交互组件
+ * 桌面端最大宽度居中，移动端单列居中，一屏一个重点
  * ============================================================ */
 .page.index-page {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
   overflow: hidden;
   min-height: 100vh;
-  padding: 64px var(--space-page) 26px;
+  padding: 56px var(--space-page) 20px;
 }
 
 .index-page::after {
   display: none;
 }
 
-/* ---------- 背景场景 ---------- */
+/* 底图铺满场景，保留原图天空、冰山、水面波纹、气泡与星光 */
 .scene {
   position: absolute;
   left: 0;
@@ -201,83 +179,14 @@ function startStudy() {
   z-index: 0;
 }
 
-.scene__sky {
+.scene__bg {
   position: absolute;
   left: 0;
-  right: 0;
   top: 0;
-  height: 72%;
-  background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-page) 100%);
+  width: 100%;
+  height: 100%;
+  display: block;
 }
-
-.scene__water {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 28%;
-  background: linear-gradient(180deg, var(--water-top) 0%, var(--water-bottom) 100%);
-}
-
-/* 浅色：水平柔光反光 */
-.scene__glint {
-  position: absolute;
-  left: 50%;
-  width: 68%;
-  height: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent 0%, var(--water-line) 50%, transparent 100%);
-  opacity: 0.7;
-}
-
-.scene__glint--1 { bottom: 21%; }
-.scene__glint--2 { bottom: 14%; width: 82%; opacity: 0.45; }
-
-.scene__wave {
-  position: absolute;
-  left: -25%;
-  width: 150%;
-  border-radius: 50%;
-  border-top: 1px solid var(--water-line);
-  opacity: 0.6;
-}
-
-.scene__wave--1 {
-  height: 80px;
-  bottom: 16%;
-  animation: wave-drift 16s ease-in-out infinite;
-}
-
-.scene__wave--2 {
-  height: 104px;
-  bottom: 4%;
-  opacity: 0.45;
-  animation: wave-drift 20s ease-in-out infinite reverse;
-}
-
-.scene__wave--3 {
-  height: 60px;
-  bottom: 24%;
-  opacity: 0.35;
-  animation: wave-drift 14s ease-in-out infinite;
-}
-
-/* 深色专属：暗夜光晕、冰山剪影与湖面倒影（浅色隐藏） */
-.scene__halo,
-.scene__iceberg,
-.scene__reflection {
-  display: none;
-}
-
-.scene__bubble--1 { width: 16px; height: 16px; left: 10%; top: 30%; animation-delay: 0s; }
-.scene__bubble--2 { width: 9px; height: 9px; right: 11%; top: 22%; animation-delay: 1.4s; }
-.scene__bubble--3 { width: 12px; height: 12px; right: 13%; bottom: 20%; animation-delay: 2.8s; }
-.scene__bubble--4 { width: 7px; height: 7px; left: 16%; bottom: 27%; animation-delay: 2s; }
-
-.scene__sparkle--1 { left: 16%; top: 24%; animation-delay: 0s; }
-.scene__sparkle--2 { right: 15%; top: 36%; animation-delay: 1s; }
-.scene__sparkle--3 { left: 20%; bottom: 24%; animation-delay: 1.8s; }
-.scene__sparkle--4 { right: 22%; bottom: 30%; animation-delay: 0.6s; }
 
 .top-bar,
 .hero,
@@ -304,8 +213,8 @@ function startStudy() {
 }
 
 .hero__cover {
-  width: 84px;
-  height: 84px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   overflow: hidden;
   box-shadow: var(--shadow-card);
@@ -339,25 +248,43 @@ function startStudy() {
 .hero__ripple--mid { width: 52px; height: 52px; opacity: 0.7; }
 .hero__ripple--inner { width: 28px; height: 28px; opacity: 0.9; }
 
-.hero__title {
-  margin-top: 14px;
-  font-size: 25px;
+.hero__brand {
+  margin-top: 10px;
+  font-size: 21px;
   font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 4px;
+  line-height: 1.25;
+}
+
+.hero__en {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--accent-deep);
+  letter-spacing: 2px;
+  line-height: 1.3;
+}
+
+.hero__title {
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 500;
   color: var(--text-primary);
   letter-spacing: 0.2px;
   line-height: 1.3;
 }
 
 .hero__motto-cn {
-  margin-top: 6px;
+  margin-top: 3px;
   font-size: 12px;
   font-weight: 400;
   color: var(--text-secondary);
   letter-spacing: 0.6px;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
-/* ---------- 中间玻璃单词卡 ---------- */
+/* ---------- 中间 DOM 玻璃单词卡 ---------- */
 .stage {
   width: 100%;
   display: flex;
@@ -366,14 +293,15 @@ function startStudy() {
 
 .preview-card {
   width: 100%;
-  background: var(--bg-card);
-  border-radius: var(--radius-card);
-  border: 0.5px solid var(--glass-border);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(235, 245, 255, 0.68) 100%);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.94);
   padding: 24px 22px;
   display: flex;
   align-items: center;
   gap: 14px;
   min-height: 150px;
+  box-shadow: 0 12px 34px rgba(127, 179, 232, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 0 22px rgba(255, 255, 255, 0.42);
 }
 
 .preview-card__body {
@@ -394,7 +322,7 @@ function startStudy() {
 .preview-card__word {
   font-size: 36px;
   font-weight: 500;
-  color: var(--text-primary);
+  color: #24384D;
   line-height: 1.2;
   word-break: break-word;
 }
@@ -402,21 +330,21 @@ function startStudy() {
 .preview-card__phonetic {
   font-size: 13px;
   font-weight: 400;
-  color: var(--text-hint);
+  color: #7E93A8;
   line-height: 1.4;
 }
 
 .preview-card__meaning {
   font-size: 15px;
   font-weight: 400;
-  color: var(--text-primary);
+  color: #2C3E50;
   line-height: 1.5;
 }
 
 .preview-card__example {
   font-size: 13px;
   font-weight: 400;
-  color: var(--text-secondary);
+  color: #566B80;
   line-height: 1.5;
 }
 
@@ -440,7 +368,7 @@ function startStudy() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .btn-primary {
@@ -490,117 +418,42 @@ function startStudy() {
 }
 
 /* ============================================================
- * 深色首页：严格对齐图3（深夜冰湖 / 冰山剪影 / 发光玻璃卡 / 竖向发光进度）
+ * 深色首页：bg-dark.png 底图 + 发光冰蓝玻璃卡 + 竖向发光进度
  * ============================================================ */
-.theme-dark .scene__sky {
-  background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-page) 100%);
-}
-
-.theme-dark .scene__water {
-  height: 36%;
-  background: linear-gradient(180deg, var(--water-top) 0%, var(--water-bottom) 100%);
-}
-
-.theme-dark .scene__glint,
-.theme-dark .scene__wave {
-  display: none;
-}
-
-.theme-dark .scene__halo {
-  display: block;
-  position: absolute;
-  left: 50%;
-  top: -200px;
-  width: 420px;
-  height: 420px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 52%, #0D1826 0%, #121F30 68%, rgba(18, 31, 48, 0) 70%);
-}
-
-.theme-dark .scene__iceberg {
-  display: block;
-  position: absolute;
-  background: linear-gradient(135deg, #DCEBF9 0%, #A9C8E4 52%, #729AC0 100%);
-}
-
-.theme-dark .scene__iceberg--main {
-  left: 50%;
-  top: 7%;
-  width: 230px;
-  height: 128px;
-  transform: translateX(-50%);
-  clip-path: polygon(50% 0%, 58% 12%, 66% 32%, 84% 68%, 100% 90%, 86% 100%, 14% 100%, 0% 90%, 20% 62%, 38% 24%);
-  opacity: 0.48;
-}
-
-.theme-dark .scene__iceberg-face {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 50%;
-  height: 100%;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 88%);
-  clip-path: polygon(0 0, 16% 32%, 68% 68%, 100% 90%, 72% 100%, 0 100%);
-}
-
-.theme-dark .scene__iceberg--left {
-  left: -4%;
-  top: 57%;
-  width: 150px;
-  height: 58px;
-  clip-path: polygon(42% 0%, 100% 78%, 84% 100%, 10% 100%, 0% 78%);
-  opacity: 0.30;
-}
-
-.theme-dark .scene__iceberg--right {
-  right: -4%;
-  top: 58%;
-  width: 160px;
-  height: 54px;
-  clip-path: polygon(55% 0%, 100% 82%, 92% 100%, 14% 100%, 0% 82%);
-  opacity: 0.30;
-}
-
-.theme-dark .scene__reflection {
-  display: block;
-  position: absolute;
-  left: 50%;
-  width: 72%;
-  height: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, transparent 0%, var(--water-line) 50%, transparent 100%);
-  opacity: 0.5;
-}
-
-.theme-dark .scene__reflection--1 { bottom: 23%; }
-.theme-dark .scene__reflection--2 { bottom: 17%; width: 56%; opacity: 0.35; }
-.theme-dark .scene__reflection--3 { bottom: 11%; width: 80%; opacity: 0.25; }
-
-/* 深色下隐藏圆形封面，由背景大冰山剪影承接图3顶部视觉 */
+/* 深色下隐藏圆形封面，由底图真实冰山承接图3顶部视觉 */
 .theme-dark .hero__cover {
   display: none;
 }
 
-.theme-dark .hero__title {
+.theme-dark .hero__brand {
   margin-top: 0;
-  font-size: 24px;
-  font-weight: 500;
-  color: #F1F7FE;
-  letter-spacing: 0.3px;
-  text-shadow: 0 2px 14px rgba(10, 20, 34, 0.65), 0 0 18px rgba(166, 205, 242, 0.18);
+  color: #F2F8FF;
+  text-shadow: 0 2px 12px rgba(10, 20, 34, 0.7);
+}
+
+.theme-dark .hero__en {
+  color: #A6CDF2;
+  text-shadow: 0 1px 10px rgba(10, 20, 34, 0.7);
+}
+
+.theme-dark .hero__title {
+  color: #F4F9FF;
+  text-shadow: 0 2px 14px rgba(10, 20, 34, 0.7);
 }
 
 .theme-dark .hero__motto-cn {
-  color: rgba(205, 226, 246, 0.78);
+  color: rgba(205, 226, 246, 0.8);
   text-shadow: 0 1px 10px rgba(10, 20, 34, 0.72);
 }
 
-/* 深色玻璃卡：居中文字 + 冰蓝亮边内微光 */
+.theme-dark .stage {
+  width: calc(100% + 20px);
+}
+
 .theme-dark .preview-card {
-  background: rgba(34, 54, 78, 0.60);
-  border: 1px solid rgba(166, 205, 242, 0.42);
-  box-shadow: 0 10px 30px rgba(8, 20, 36, 0.36), 0 0 22px rgba(166, 205, 242, 0.16), inset 0 1px 0 rgba(230, 244, 255, 0.24);
+  background: linear-gradient(135deg, rgba(52, 80, 112, 0.56) 0%, rgba(28, 48, 72, 0.64) 100%);
+  border: 1px solid rgba(166, 205, 242, 0.46);
+  box-shadow: 0 12px 34px rgba(8, 20, 36, 0.34), 0 0 22px rgba(166, 205, 242, 0.18), inset 0 1px 0 rgba(230, 244, 255, 0.28), inset 0 0 20px rgba(166, 205, 242, 0.10);
   padding: 24px 28px;
   min-height: 158px;
   text-align: center;
@@ -612,13 +465,16 @@ function startStudy() {
 }
 
 .theme-dark .preview-card__head {
+  width: 100%;
   justify-content: center;
+  flex-wrap: nowrap;
 }
 
 .theme-dark .preview-card__word {
   font-size: 38px;
   font-weight: 500;
   color: #F4F9FF;
+  white-space: nowrap;
 }
 
 .theme-dark .preview-card__phonetic {
@@ -669,13 +525,13 @@ function startStudy() {
 }
 
 /* ============================================================
- * 桌面端：场景全幅铺开（淡蓝白天空→水面 / 深夜冰湖），内容按图2比例居中
+ * 桌面端：底图全幅铺开，内容按参考图比例居中（最大宽度 480px）
  * ============================================================ */
 @media (min-width: 520px) {
   .page.index-page {
     max-width: none;
-    padding: 32px 24px 16px;
-    gap: 26px;
+    padding: 28px 24px 16px;
+    gap: 24px;
   }
 
   .scene {
@@ -704,14 +560,22 @@ function startStudy() {
     height: 100px;
   }
 
+  .hero__brand {
+    margin-top: 10px;
+    font-size: 25px;
+  }
+
+  .hero__en {
+    font-size: 11px;
+  }
+
   .hero__title {
-    margin-top: 14px;
-    font-size: 34px;
+    margin-top: 6px;
+    font-size: 24px;
   }
 
   .hero__motto-cn {
-    margin-top: 6px;
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .preview-card {
@@ -750,31 +614,33 @@ function startStudy() {
     font-size: 18px;
   }
 
-  .theme-dark .scene__halo {
-    top: -250px;
-    width: 480px;
-    height: 480px;
+  .theme-dark .stage {
+    width: 100%;
   }
 
-  .theme-dark .scene__iceberg--main {
-    top: 0;
-    width: 250px;
-    height: 118px;
-    opacity: 0.45;
+  .page.index-page.theme-dark {
+    gap: 14px;
+    padding-top: 20px;
+    padding-bottom: 8px;
   }
 
-  .theme-dark .hero__title {
-    font-size: 32px;
+  .theme-dark .hero {
+    margin-top: 42px;
   }
 
   .theme-dark .preview-card {
     max-width: 340px;
     min-height: 180px;
-    padding: 28px 34px;
+    padding: 28px 26px;
+    gap: 16px;
   }
 
   .theme-dark .preview-card__word {
     font-size: 44px;
+  }
+
+  .theme-dark .preview-card__phonetic {
+    font-size: 14px;
   }
 
   .theme-dark .preview-card__bar {
