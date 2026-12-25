@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 01:58 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 21:58 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -115,6 +115,12 @@
   - `src/pages/index/index.vue`：首页示例卡英文例句下方新增 11px 更浅次要文字「你必须保持平衡。」（与固定示例 `You must keep a balance.` 对应）；`src/components/WordCard.vue`：学习页 3D 翻卡背面英文例句下方以 11px `--text-hint` 显示 `word.exampleZh`，同时微调背面间距避免拥挤，布局与参考图一致。
   - 同步更新 `agent.md`、`spec.md`（Word 契约 7 字段与校验规则）、`ui-spec.md`（翻卡例句译文说明）。
   - 验证：`validate-vocab` 331 全 `cet4` 且 `exampleZh` 331/331 有效、`test-engine` 6/6、`test-storage` 8/8 全通过；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；`dist/build/mp-weixin` 745KB（<2MB）；CDP 核验浅色/深色首页与浅色/深色翻卡预览，中文译文清晰不挤；已检查无密钥/私有配置入库。
+- **Wave 13（已完成，2026-12-25 背景整屏重建：深色彻底去暗色圆顶/竖条、浅色去曝气并恢复水波冰山层次）**：
+  - 深色 `scripts/make-scene-assets.py::make_dark()`：在原有轮廓续接/冰体色带/水纹镜像/低频调和/交叉淡化基础上，最后一步整片重建连续夜空——按原图两侧干净天空列实测纵向色阶（夜空 `rgb(46,62,87)` → 地平线雾光 `rgb(70,110,146)` → 入水暗带 `rgb(32,54,86)`）整屏铺设，仅在水平/垂直边缘做羽化衔接；下边界沿冰山脊线（主冰体 x 560..1420）收口、其余沿远湖地平线收口，并叠加极低幅湖心柔光、低频起伏、细颗粒与 130 颗稀疏星点；同步修正进度条带（改用旧窗外右侧干净天空带平铺）、形态学压平山脊 V 形缺口、局部 inpaint 修中央暗缺口。结果：暗色圆顶/竖框投影/旧窗晕圈/浮空旧冰峰全部消失，整屏为连续深灰蓝夜湖 + 单座冰山 + 水波倒影，`bg-dark.jpg` 1920×964 / 156KB（150~350KB 区间）。
+  - 浅色 `make_light()`：修正通道顺序（BGR）压回偏暖，改回淡蓝白 `rgb(204..236,222..245,238..253)`；水面段改为整条统一镜像重建（行基色 + 真实水波残差，取消硬截断与局部块），消除按钮/卡片矩形补丁；远山冰山改为更柔的淡蓝白层叠（顶部抗锯齿 + 山脚融雾 + 淡倒影），`bg-light.jpg` 1920×1020 / 158KB。
+  - 首页未新增/保留任何半透明矩形容器或伪元素盖在背景上：`.scene` 仅全屏铺底，背景上只有圆形封面、玻璃卡本体与胶囊按钮等真实组件，`.index-page::after{display:none}` 保持。业务逻辑、331 条 CET-4 词库、SRS、存储、页面结构与单测零改动。
+  - 安全与入库检查：`.gitignore` 已覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`（另含 `.preview/`、`cloudfunctions/*/node_modules/`）；`git ls-files` 无敏感文件/无 `project.private.config.json`；全仓 grep 无 AppSecret/API Key/token/云函数密钥/个人隐私配置（仅 `agent.md` 有禁止入库的规则文字）；3 张参考原图仅在 `docs/ui-references/ref1~3.png`，`src/static` 与 `dist/build/mp-weixin/static` 只有 `bg-dark.jpg / bg-light.jpg / isle-icon.jpg`，无 `ref*.png`；无「词光/高考词汇」残留；核心文件（`.git`、`src/`、`src/data/vocab.json`、`docs/`、`agent.md`、`spec.md`、`ui-spec.md`、`state.md`、`scripts/validate-vocab.mjs`、`cloudfunctions/syncData`）均在。
+  - 验证：`node scripts/validate-vocab.mjs` 331 全 `cet4` 无错、`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 14/14 通过；`npm run build:h5` 与 `npm run build:mp-weixin` 均成功，`dist/build/mp-weixin` 总大小 689KB（<2MB）；CDP 精确视口（390×844 / 1080×608）重截浅色/深色桌面与手机、我的页、翻卡共 7 张预览确认。已检查无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -164,6 +170,7 @@
 | `main` | `0452284` | fix: fullscreen fixed scene, remove frame blur, refine glass card and compress assets（Wave 10） |
 | `main` | `67dab3a` | fix: remove vertical frame and blur, brighten glass card/button and clarify theme icons（Wave 11） |
 | `main` | `c6baba1` | feat: add exampleZh translations for 331 CET-4 words and show under examples（Wave 12） |
+| `main` | `PENDING` | fix: rebuild seamless dark night sky and balanced light water scene without exposure（Wave 13） |
 
 ## 6. Worktree 记录
 
