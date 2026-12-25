@@ -1,7 +1,7 @@
 <template>
   <button
     class="theme-toggle"
-    :class="{ 'theme-toggle--active': active }"
+    :class="{ 'theme-toggle--active': active, 'theme-toggle--dark': isDark }"
     hover-class="theme-toggle--active"
     :aria-label="isDark ? '切换到浅色主题' : '切换到深色主题'"
     @click="onToggle"
@@ -46,12 +46,8 @@ import { useTheme } from '../utils/theme.js'
 
 const { isDark, toggleTheme } = useTheme()
 const active = ref(false)
-// #ifdef H5
+// H5 与小程序统一使用根目录绝对路径，避免组件内相对路径被解析成 components/static/...
 const iconPrefix = '/static/theme/'
-// #endif
-// #ifndef H5
-const iconPrefix = 'static/theme/'
-// #endif
 
 function onToggle() {
   active.value = true
@@ -96,9 +92,9 @@ function onToggle() {
   display: block;
 }
 
-/* 深色：冰白弯月 + 半透明冰蓝玻璃底 */
-.theme-dark .theme-toggle,
-html[data-theme="dark"] .theme-toggle {
+/* 深色：冰白弯月 + 半透明冰蓝玻璃底
+   组件 wxss 不支持标签/属性选择器（如 html[data-theme]），改为由模板绑定 .theme-toggle--dark 类 */
+.theme-toggle--dark {
   border-color: rgba(178, 216, 248, 0.44);
   background: rgba(166, 205, 242, 0.18);
   color: #EAF6FF;

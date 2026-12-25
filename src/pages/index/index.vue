@@ -93,14 +93,15 @@ const { themeClass, isDark } = useTheme()
 const sceneStyle = computed(() => ({
   backgroundImage: `url(${isDark.value ? bgDark : bgLight})`
 }))
-// H5 使用构建产物相对路径；小程序 <image> 使用相对工程根路径（禁止前导斜杠，避免裂图）
+// H5 使用 Vite 打包后的资源引用；小程序 <image> 统一使用以 / 开头的根目录路径，
+// 避免被解析成 pages/index/static/... 的页面相对路径导致裂图
 // #ifdef H5
 const bgImage = computed(() => isDark.value ? bgDark : bgLight)
 const coverImage = '/static/isle-icon.jpg'
 // #endif
 // #ifndef H5
-const bgImage = computed(() => isDark.value ? 'static/bg-dark.jpg' : 'static/bg-light.jpg')
-const coverImage = 'static/isle-icon.jpg'
+const bgImage = computed(() => isDark.value ? '/static/bg-dark.jpg' : '/static/bg-light.jpg')
+const coverImage = '/static/isle-icon.jpg'
 // #endif
 
 const progressMap = ref({})

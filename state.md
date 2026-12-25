@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 22:22 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 22:28 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -125,6 +125,10 @@
   - 根因：`src/styles/base.css` 的全局盒模型重置使用 `*, *::before, *::after { box-sizing: border-box }`，被原样编入 `app.wxss`，而微信小程序 WXSS 不支持通配符选择器，导致 `./app.wxss(1:3138): unexpected token '*'`。
   - 修复：仅改样式选择器——替换为显式标签选择器 `html, page, body, #app, view, text, image, button, input, textarea, scroll-view, navigator, label, form, swiper, swiper-item { box-sizing: border-box }`（H5 与小程序均支持）；同步排查 `src` 下 `.vue/.css/.scss` 全部样式，确认无其他以 `*` 开头或 `> *` 形式的组合选择器，`uni.scss`、`tokens.css` 无通配符写法。未改动任何业务逻辑、词库、SRS、存储与页面结构。
   - 验证：`npm.cmd run build:mp-weixin` 成功；脚本扫描 `dist/build/mp-weixin/**/*.wxss` 全部选择器（去注释后）通配符数量为 0，`app.wxss` 内已为显式选择器列表；`npm run build:h5` 同样成功（H5 与小程序样式一致）。需在微信开发者工具重新导入 `dist/build/mp-weixin` 验证。
+- **Wave 15（已完成，2026-12-25 修复小程序静态资源路径与组件 wxss 选择器告警）**：
+  - 静态资源路径：首页 `src/pages/index/index.vue` 小程序端 `bgImage`/`coverImage` 由 `static/...` 改为根目录绝对路径 `/static/bg-dark.jpg`、`/static/bg-light.jpg`、`/static/isle-icon.jpg`；`src/components/ThemeToggle.vue` 统一 `iconPrefix = '/static/theme/'`（去掉条件编译的相对前缀），修复编译后模板把相对路径拼成 `pages/index/static/...`、`components/static/theme/...` 导致的裂图。
+  - 组件样式告警：`ThemeToggle.vue` 的 `html[data-theme="dark"] .theme-toggle`（标签 + 属性选择器，组件 wxss 不允许）改为模板绑定 `.theme-toggle--dark` 类（`:class="{ 'theme-toggle--active': active, 'theme-toggle--dark': isDark }"`），样式改写为纯类选择器；扫描其余组件编译后 wxss 均无标签/ID/属性选择器。
+  - 验证：`npm.cmd run build:mp-weixin` 与 `npm run build:h5` 构建成功；产物 `pages/index/index.js`、`components/ThemeToggle.js` 资源路径均为 `/static/...`，`ThemeToggle.wxss` 仅含 `.theme-toggle*` 类选择器。未改动业务逻辑、词库、SRS、存储与页面结构。
 
 ## 9. 全量验收核对
 
@@ -176,6 +180,7 @@
 | `main` | `c6baba1` | feat: add exampleZh translations for 331 CET-4 words and show under examples（Wave 12） |
 | `main` | `21fcf8b` | fix: rebuild seamless dark night sky and balanced light water scene without exposure（Wave 13） |
 | `main` | `6852fd0` | fix: replace wildcard selectors with explicit tag selectors for WXSS compatibility（Wave 14） |
+| `main` | `PENDING` | fix: use root-relative static paths and class-only component selectors for mini program（Wave 15） |
 
 ## 6. Worktree 记录
 
