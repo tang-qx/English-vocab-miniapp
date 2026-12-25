@@ -18,9 +18,24 @@ body,
   transition: background var(--motion-normal) ease, color var(--motion-normal) ease;
 }
 
-*,
-*::before,
-*::after {
+/* 盒模型重置：微信小程序 WXSS 不支持通配符选择器，
+   这里使用显式标签选择器（H5 与小程序均支持），覆盖页面与 uni-app 基础内置组件 */
+html,
+page,
+body,
+#app,
+view,
+text,
+image,
+button,
+input,
+textarea,
+scroll-view,
+navigator,
+label,
+form,
+swiper,
+swiper-item {
   box-sizing: border-box;
 }
 

@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 21:58 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 22:22 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -121,6 +121,10 @@
   - 首页未新增/保留任何半透明矩形容器或伪元素盖在背景上：`.scene` 仅全屏铺底，背景上只有圆形封面、玻璃卡本体与胶囊按钮等真实组件，`.index-page::after{display:none}` 保持。业务逻辑、331 条 CET-4 词库、SRS、存储、页面结构与单测零改动。
   - 安全与入库检查：`.gitignore` 已覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`（另含 `.preview/`、`cloudfunctions/*/node_modules/`）；`git ls-files` 无敏感文件/无 `project.private.config.json`；全仓 grep 无 AppSecret/API Key/token/云函数密钥/个人隐私配置（仅 `agent.md` 有禁止入库的规则文字）；3 张参考原图仅在 `docs/ui-references/ref1~3.png`，`src/static` 与 `dist/build/mp-weixin/static` 只有 `bg-dark.jpg / bg-light.jpg / isle-icon.jpg`，无 `ref*.png`；无「词光/高考词汇」残留；核心文件（`.git`、`src/`、`src/data/vocab.json`、`docs/`、`agent.md`、`spec.md`、`ui-spec.md`、`state.md`、`scripts/validate-vocab.mjs`、`cloudfunctions/syncData`）均在。
   - 验证：`node scripts/validate-vocab.mjs` 331 全 `cet4` 无错、`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 14/14 通过；`npm run build:h5` 与 `npm run build:mp-weixin` 均成功，`dist/build/mp-weixin` 总大小 689KB（<2MB）；CDP 精确视口（390×844 / 1080×608）重截浅色/深色桌面与手机、我的页、翻卡共 7 张预览确认。已检查无密钥/私有配置入库。
+- **Wave 14（已完成，2026-12-25 修复微信开发者工具 WXSS 编译报错：移除通配符选择器）**：
+  - 根因：`src/styles/base.css` 的全局盒模型重置使用 `*, *::before, *::after { box-sizing: border-box }`，被原样编入 `app.wxss`，而微信小程序 WXSS 不支持通配符选择器，导致 `./app.wxss(1:3138): unexpected token '*'`。
+  - 修复：仅改样式选择器——替换为显式标签选择器 `html, page, body, #app, view, text, image, button, input, textarea, scroll-view, navigator, label, form, swiper, swiper-item { box-sizing: border-box }`（H5 与小程序均支持）；同步排查 `src` 下 `.vue/.css/.scss` 全部样式，确认无其他以 `*` 开头或 `> *` 形式的组合选择器，`uni.scss`、`tokens.css` 无通配符写法。未改动任何业务逻辑、词库、SRS、存储与页面结构。
+  - 验证：`npm.cmd run build:mp-weixin` 成功；脚本扫描 `dist/build/mp-weixin/**/*.wxss` 全部选择器（去注释后）通配符数量为 0，`app.wxss` 内已为显式选择器列表；`npm run build:h5` 同样成功（H5 与小程序样式一致）。需在微信开发者工具重新导入 `dist/build/mp-weixin` 验证。
 
 ## 9. 全量验收核对
 
@@ -171,6 +175,7 @@
 | `main` | `67dab3a` | fix: remove vertical frame and blur, brighten glass card/button and clarify theme icons（Wave 11） |
 | `main` | `c6baba1` | feat: add exampleZh translations for 331 CET-4 words and show under examples（Wave 12） |
 | `main` | `21fcf8b` | fix: rebuild seamless dark night sky and balanced light water scene without exposure（Wave 13） |
+| `main` | `PENDING` | fix: replace wildcard selectors with explicit tag selectors for WXSS compatibility（Wave 14） |
 
 ## 6. Worktree 记录
 
