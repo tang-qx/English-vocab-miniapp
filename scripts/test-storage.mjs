@@ -268,3 +268,46 @@ test('cloudSync：默认关闭、push/pull skipped 且绝不抛错', async () =>
   assert.deepEqual(await throwingHook.push(), { ok: false, skipped: 'error' })
   assert.deepEqual(await throwingHook.pull(), { ok: false, skipped: 'error' })
 })
+
+test('持久化：重新创建仓储实例仍能读到既有记录（不清空、不自初始化空库）', () => {
+  const driver = createMemoryDriver()
+  const repo1 = createRepository(createAdapter(driver))
+  assert.equal(repo1.appendRecord(makeRecord('2026-12-25', 'w0001', 'correct', 'new', 1200)), true)
+
+  // 模拟切出页面 / 重启后重新初始化仓储：同一持久化存储，新实例必须读到旧数据
+  const repo2 = createRepository(createAdapter(driver))
+  assert.equal(repo2.getAllRecords().length, 1)
+  assert.deepEqual(repo2.getRecordsByDay('2026-12-25').map((r) => r.wordId), ['w0001'])
+  assert.equal(repo2.getDailySummary('2026-12-25').totalCount, 1)
+
+  // 不覆盖存储：再次读取后数据与汇总缓存一致
+  assert.equal(repo2.appendRecord(makeRecord('2026-12-25', 'w0002', 'wrong', 'new', 800)), true)
+  assert.equal(repo2.getAllRecords().length, 2)
+  assert.equal(repo2.getDailySummary('2026-12-25').totalCount, 2)
+  assert.equal(repo2.getDailySummary('2026-12-24').totalCount, 0)
+})
+
+test('adapter：H5 无完整 uni 时回退 localStorage 驱动，读写删同键', () => {
+  const store = new Map()
+  const fakeLocal = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)) },
+    removeItem: (k) => { store.delete(k) }
+  }
+  const savedUni = globalThis.uni
+  const savedLocal = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  globalThis.uni = {} // H5 空壳 uni（无 getStorageSync）
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: fakeLocal })
+  try {
+    assert.equal(setItem('ev_local_probe', '1'), true)
+    assert.equal(store.get('ev_local_probe'), '1')
+    assert.equal(getItem('ev_local_probe'), '1')
+    assert.equal(removeItem('ev_local_probe'), true)
+    assert.equal(getItem('ev_local_probe'), null)
+  } finally {
+    if (savedUni === undefined) delete globalThis.uni
+    else globalThis.uni = savedUni
+    if (savedLocal) Object.defineProperty(globalThis, 'localStorage', savedLocal)
+    else delete globalThis.localStorage
+  }
+})

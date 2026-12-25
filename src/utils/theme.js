@@ -1,11 +1,12 @@
 import { computed, ref } from 'vue'
+import { getItem, setItem } from '../storage/adapter.js'
 
 const STORAGE_KEY = 'ciluoyu_theme'
 const theme = ref('light')
 
 function readStoredTheme() {
   try {
-    const value = uni.getStorageSync(STORAGE_KEY)
+    const value = getItem(STORAGE_KEY)
     return value === 'dark' ? 'dark' : 'light'
   } catch (e) {
     return 'light'
@@ -17,9 +18,6 @@ function applyChrome(value) {
   // #ifdef H5
   if (typeof document !== 'undefined' && document.documentElement) {
     document.documentElement.setAttribute('data-theme', value)
-    try {
-      localStorage.setItem(STORAGE_KEY, value)
-    } catch (e) {}
   }
   // #endif
 
@@ -85,7 +83,7 @@ export function setTheme(value) {
   const next = value === 'dark' ? 'dark' : 'light'
   theme.value = next
   try {
-    uni.setStorageSync(STORAGE_KEY, next)
+    setItem(STORAGE_KEY, next)
   } catch (e) {}
   applyChrome(next)
   return next

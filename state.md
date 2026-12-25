@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 23:26 (GMT+8)　当前分支：`main`
+更新时间：2026-12-25 23:56 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -140,6 +140,12 @@
   - 校验：331 条全 CET-4 无错；`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 14/14 通过；`npm.cmd run build:mp-weixin` 与 `npm.cmd run build:h5` 成功，主包 706KB（<2MB），产物主题目录含 speaker 双色图标。未改词库/SRS/存储/记录统计/现有布局与配色。
   - 安全与入库检查：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；全仓无 AppSecret/API Key/token/私钥；参考原图仅在 `docs/ui-references/ref1~3.png`；无「词光/高考词汇」残留；核心文件齐全。已检查无密钥/私有配置入库。
 - **Wave 18（已完成，2026-12-25 README 记录 H5 公开网址）**：在 `README.md` 新增「H5 公开网址」小节，写入已发布验证可访问的链接 `https://ciguang-vocab-44077.app.workbuddy.host/?sharecode=ULIY2Q4HRU`（不带 sharecode 的主机名返回 403，已在文档中说明）；仅改文档，未改代码；已复核 `.gitignore`、`git ls-files` 与全仓内容，无密钥/私有配置入库。
+- **Wave 19（已完成，2026-12-25 修复学习记录切页/刷新后丢失：存储驱动未真正落盘）**：
+  - 根因：`src/storage/adapter.js::defaultDriver()` 只认 `globalThis.uni.getStorageSync`，而 H5 构建下 `window.uni` 为空壳（无存储方法），于是每次落回内存 Map；切出页面/刷新后记录、进度、统计与主题全部丢失。`theme.js`、`sessionBus.js` 直接调用 `uni.getStorageSync/setStorageSync` 在 H5 同样失效（主题与待学会话仅内存）。
+  - 修复：存储驱动按「完整 uni → 小程序 wx（`#ifndef H5` 分支，编译映射到 vendor wx 代理）→ H5 `localStorage` → Node 内存回退」选择，H5 数据真正落 localStorage、小程序落 `wx.setStorageSync`；`theme.js` 与 `sessionBus.js` 统一改走 adapter 的 `getItem/setItem/removeItem`，Key 不变（`ev_records`/`ev_progress`/`ev_summaries`/`ev_meta`/`ev_settings`/`ev_session_bus`/`ciluoyu_theme`）。记录页/统计页 `onShow` 仅实时读取，不清空、不重建空仓库。词库 331、SRS、布局配色未改。
+  - 新增单测（`scripts/test-storage.mjs`）：重新创建仓储实例仍读到既有记录、H5 空壳 uni 时回退 localStorage 读写删同键；`node --test` 16/16 通过；词库校验 331 全 CET-4。
+  - 实测（重建 H5 + 无头 Edge 走完整闭环）：首页开始学习 → 10 词认识 → 结算 → 记录页 10 条 → 统计柱状 10/热力图/累计 10 → 切回首页再进记录/统计仍在 → 整页刷新后记录 10 条与统计仍在 → 切深色刷新仍为深色；`ev_meta/ev_progress/ev_session_bus/ev_records/ev_summaries` 均在 localStorage。
+  - 构建：`npm.cmd run build:mp-weixin` 706KB（<2MB）、`npm.cmd run build:h5` 成功。安全：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；无 AppSecret/密钥/私有配置；参考原图仅 `docs/ui-references/ref1~3.png`；无「词光/高考词汇」残留；核心文件齐全。已检查无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -195,6 +201,7 @@
 | `main` | `b676aa4` | fix: move theme toggle to top-left on mp-weixin to avoid menu capsule（Wave 16） |
 | `main` | `55b2856` | feat: add word pronunciation button and InnerAudio playback（Wave 17） |
 | `main` | `5ea0016` | docs: add H5 public URL to README（Wave 18） |
+| `main` | `PENDING` | fix: persist records via real storage driver on H5 and mp-weixin（Wave 19） |
 
 ## 6. Worktree 记录
 

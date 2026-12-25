@@ -1,4 +1,6 @@
 // 跨页会话传递：模块内变量持有当前 planned 与结算结果，避免 URL 传大 JSON 超限。
+import { getItem, setItem, removeItem } from '../storage/adapter.js'
+
 // 额外写入临时 storage 作为小程序页面重载兜底；任一环节缺失时页面温和提示重新学习。
 const BUS_KEY = 'ev_session_bus'
 
@@ -8,8 +10,7 @@ let loaded = false
 
 function readStorage() {
   try {
-    if (typeof uni === 'undefined' || typeof uni.getStorageSync !== 'function') return null
-    const raw = uni.getStorageSync(BUS_KEY)
+    const raw = getItem(BUS_KEY)
     if (!raw) return null
     return typeof raw === 'string' ? JSON.parse(raw) : raw
   } catch {
@@ -19,8 +20,7 @@ function readStorage() {
 
 function writeStorage() {
   try {
-    if (typeof uni === 'undefined' || typeof uni.setStorageSync !== 'function') return
-    uni.setStorageSync(BUS_KEY, JSON.stringify({ pending, result: resultSummary }))
+    setItem(BUS_KEY, JSON.stringify({ pending, result: resultSummary }))
   } catch {
     // 存储失败时退化为纯内存传递，不阻塞闭环
   }
@@ -75,9 +75,7 @@ export function clearSessionBus() {
   resultSummary = null
   loaded = true
   try {
-    if (typeof uni !== 'undefined' && typeof uni.removeStorageSync === 'function') {
-      uni.removeStorageSync(BUS_KEY)
-    }
+    removeItem(BUS_KEY)
   } catch {
     // 忽略清理异常
   }
