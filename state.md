@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-25 23:56 (GMT+8)　当前分支：`main`
+更新时间：2026-12-26 01:52 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -146,6 +146,16 @@
   - 新增单测（`scripts/test-storage.mjs`）：重新创建仓储实例仍读到既有记录、H5 空壳 uni 时回退 localStorage 读写删同键；`node --test` 16/16 通过；词库校验 331 全 CET-4。
   - 实测（重建 H5 + 无头 Edge 走完整闭环）：首页开始学习 → 10 词认识 → 结算 → 记录页 10 条 → 统计柱状 10/热力图/累计 10 → 切回首页再进记录/统计仍在 → 整页刷新后记录 10 条与统计仍在 → 切深色刷新仍为深色；`ev_meta/ev_progress/ev_session_bus/ev_records/ev_summaries` 均在 localStorage。
   - 构建：`npm.cmd run build:mp-weixin` 706KB（<2MB）、`npm.cmd run build:h5` 成功。安全：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；无 AppSecret/密钥/私有配置；参考原图仅 `docs/ui-references/ref1~3.png`；无「词光/高考词汇」残留；核心文件齐全。已检查无密钥/私有配置入库。
+- **Wave 20（已完成，2026-12-26 文档补齐：调研索引 / 图1-3 借鉴点 / 交付核对清单 / 需求澄清问答 / 成员测试模板 + 10 张实测截图）**：
+  - 保留原有 `docs/research/learning-methods.md` 与 `docs/ui-references/` 下 `ref1~3.png`、三份拆解 md、三份线框 svg、`README.md` 不动；在 `docs/` 根目录新增 5 份文档：
+    - `docs/research.md`：调研索引入口，汇总三种学习方法（SRS / 词根词缀语义场 / 语境例句+主动回忆）对比表与「用 SRS 定节奏，用语境例句+主动回忆定质量，用词根词缀润释义」结论，附结论到实现映射与单测说明，链接回原文。
+    - `docs/ui-references/notes.md`：基于现有 README 写图1（圆形冰山封面）、图2（浅色通透玻璃风）、图3（深色深夜冰湖）的借鉴点 / 项目落地 / 不照搬点，另含三产品参考索引、共同结论、文件清单与声明（原图仅归档 docs、不进小程序包）。
+    - `docs/checklist.md`：16 项加分项逐项打勾 + 证据路径（双入口、10 张截图、331 词 JSON、闭环、SRS、持久化、记录字段、使用痕迹、7 天柱状图/热力图、调研、3 UI 参考、四文档、GitHub 提交、worktree 多 agent、云同步降级、上架预留说明），并附上架预留说明 8 条与安全入库自查。
+    - `docs/grill-me.md`：18 条需求澄清问答记录（问题 / 候选权衡 / 确认结论 / 落地证据）+ 待确认事项。
+    - `docs/test-notes.md`：成员测试反馈模板（轮次信息、5 分钟冒烟路径、22 项功能检查清单、缺陷记录表、体验反馈、边界场景、结论签名、已知说明）。
+  - 新增 `docs/screenshots/` 10 张实测截图（`01-home-light-mobile` ~ `10-home-dark-desktop`），由 `dist/build/h5` 无头浏览器按 390×844 / 1080×608 视口走真实闭环（开始学习→翻卡→答完 10 词→结算→记录→统计→我的→桌面浅/深色）截取，作为清单第 2 项证据。
+  - 复核根目录 `agent.md / spec.md / ui-spec.md / state.md / README.md` 内容完整；未改动界面、业务逻辑、331 CET-4 词库、SRS、存储与真机布局。
+  - 安全与入库检查：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；全仓无 AppSecret/API Key/token/私钥/私有配置；3 张参考原图仅 `docs/ui-references/ref1~3.png`，`src/static` 与 `dist/build/mp-weixin/static` 仅含 `bg-dark.jpg / bg-light.jpg / isle-icon.jpg / tabbar / theme`，无 `ref*.png`；核心文件（`.git`、`src/`、`src/data/vocab.json`、`docs/`、`agent.md`、`spec.md`、`ui-spec.md`、`state.md`、`scripts/validate-vocab.mjs`、`cloudfunctions/syncData`）齐全。已检查无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -202,6 +212,7 @@
 | `main` | `55b2856` | feat: add word pronunciation button and InnerAudio playback（Wave 17） |
 | `main` | `5ea0016` | docs: add H5 public URL to README（Wave 18） |
 | `main` | `cc8beaf` | fix: persist records via real storage driver on H5 and mp-weixin（Wave 19） |
+| `main` | `PENDING` | docs: add research index, UI notes, checklist, Q&A and test notes with 10 screenshots（Wave 20） |
 
 ## 6. Worktree 记录
 
