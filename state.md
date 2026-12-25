@@ -105,6 +105,11 @@
   - 玻璃卡精修：浅色半透明白玻璃、26px 圆角、16px 模糊、1px 白/冰蓝高光边、多层柔和偏蓝阴影，深蓝加粗 `balance` + 音标/释义/例句，右侧柔和雾蓝环形进度；深色冰蓝细亮边 + 内微光玻璃卡与竖向发光进度；移动端卡片宽 `calc(100% - 48px)`、桌面内容上限 500px 居中。
   - `ThemeToggle.vue` 改为清晰太阳（带 8 道光芒）/ 弯月 SVG（H5），小程序配同造型 PNG，42px 半透明玻璃底，localStorage 保持、首次默认浅色。
   - 验证：`validate-vocab` 331 全 `cet4`、`test-engine` 6/6、`test-storage` 8/8 全通过；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；`dist/build/mp-weixin` 总大小 658KB（<2MB）；CDP 精确视口（390×844 / 1080×608）核验浅色移动/桌面、深色移动/桌面、我的页 5 张预览；`git status` / `git ls-files` 及全历史检查确认已检查无密钥/私有配置入库，无「词光/高考词汇」UI 残留。
+- **Wave 11（已完成，2026-12-25 按新深色参考图彻底去竖框/模糊、亮化玻璃卡与雾蓝按钮、高对比太阳月亮）**：
+  - 底图重做 `scripts/make-scene-assets.py`：浅色以 `IMG_20261225_003009.png` 为基底，「核心区 alpha=1 + 羽化过渡」精确擦除圆形封面/标题/玻璃卡/按钮（含阴影高光），水面段用同排真实波纹镜像平铺并逐行亮度对齐，输出 `bg-light.jpg`（117KB）；深色改用用户最新参考图 `IMG_20261225_182740.png`，擦除展示窗细框/顶栏/三色点/标题/按钮/竖向进度条，整块参考玻璃卡（含亮边、文字、磨砂白光及底部辉光）用两侧真实冰山翼低频色阶按行续接，避免与 DOM 卡形成双框，保留上方真实冰山尖、两侧冰山翼、星光与水面倒影，输出 `bg-dark.jpg`（173KB）；`isle-icon.jpg`（35KB）不变。
+  - 视觉精修：`.scene` 固定全屏 `height: 100dvh; background-size: cover; background-position: center`，`html/body/page` 背景同色系（浅 `#E6F0FA` / 深 `#0B1624`）、边距清零；浅色玻璃卡 `linear-gradient(135deg, rgba(255,255,255,0.72), rgba(238,247,255,0.46))` + `blur(18px) saturate(140%)` + 白/冰蓝高光边 + 多层偏蓝柔阴影，`#14243B` 深蓝加粗 `balance` + 细柔浅蓝环形进度；雾蓝半透明胶囊按钮（50/52px）；深色冰蓝发光玻璃卡与竖向柔光进度、冰白蓝胶囊按钮；移动端内容 `calc(100vw - 40px)`、桌面端上限 540px 居中。
+  - `ThemeToggle.vue` 与小程序 PNG 同步换为实心太阳（8 道粗光芒，深蓝 `#183C63`）/ 实心冰白弯月，44px 圆形玻璃底、高对比一眼可辨，localStorage 保持、首次默认浅色。
+  - 验证：331 条纯 CET-4 词库、SRS、本地存储、记录统计与单测零改动且全通过（331 全 `cet4`、`test-engine` 6/6、`test-storage` 8/8）；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；`dist/build/mp-weixin` 733KB（<2MB）；CDP 精确视口（390×844 / 1080×608）核验浅色移动/桌面、深色移动/桌面、我的页 5 张预览，手机端无竖方框与周围模糊；`git status` / `git ls-files` 及全历史检查确认已检查无密钥/私有配置入库、无「词光/高考词汇」UI 残留。
 
 ## 9. 全量验收核对
 

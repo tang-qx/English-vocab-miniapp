@@ -195,7 +195,7 @@ function startStudy() {
   left: 0;
   width: 100vw;
   height: 100vh;
-  min-height: 100dvh;
+  height: 100dvh;
   z-index: -1;
   background-size: cover;
   background-position: center;
@@ -221,8 +221,8 @@ function startStudy() {
 .content {
   position: relative;
   z-index: 1;
-  width: calc(100% - 48px);
-  max-width: 500px;
+  width: calc(100vw - 40px);
+  max-width: 540px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -318,21 +318,21 @@ function startStudy() {
 
 .preview-card {
   width: 100%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(247, 251, 255, 0.68) 52%, rgba(232, 243, 255, 0.74) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(238, 247, 255, 0.46) 100%);
   border-radius: 26px;
   border: 1px solid rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   padding: 24px 22px;
   display: flex;
   align-items: center;
   gap: 14px;
   min-height: 158px;
   box-shadow:
-    0 14px 36px rgba(127, 179, 232, 0.22),
+    0 16px 38px rgba(127, 179, 232, 0.20),
     0 4px 12px rgba(127, 179, 232, 0.10),
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    inset 0 0 24px rgba(255, 255, 255, 0.46);
+    inset 0 0 30px rgba(255, 255, 255, 0.52);
 }
 
 .preview-card__body {
@@ -353,7 +353,7 @@ function startStudy() {
 .preview-card__word {
   font-size: 38px;
   font-weight: 700;
-  color: #1F354A;
+  color: #14243B;
   line-height: 1.2;
   word-break: break-word;
 }
@@ -361,33 +361,33 @@ function startStudy() {
 .preview-card__phonetic {
   font-size: 13px;
   font-weight: 400;
-  color: #6E859C;
+  color: #6C8299;
   line-height: 1.4;
 }
 
 .preview-card__meaning {
   font-size: 15px;
-  font-weight: 500;
-  color: #2C3E50;
+  font-weight: 600;
+  color: #243A52;
   line-height: 1.5;
 }
 
 .preview-card__example {
   font-size: 13px;
   font-weight: 400;
-  color: #51667C;
+  color: #4A6178;
   line-height: 1.5;
 }
 
-/* 浅色：右侧柔和雾蓝环形进度（透明内孔，带轻微柔光，不遮玻璃质感） */
+/* 浅色：右侧细柔浅蓝环形进度（透明内孔，细而不笨重） */
 .preview-card__ring {
   flex: none;
   width: 90px;
   height: 90px;
   border-radius: 50%;
-  filter: drop-shadow(0 2px 8px rgba(127, 179, 232, 0.30));
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  filter: drop-shadow(0 2px 6px rgba(127, 179, 232, 0.22));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
 }
 
 /* 深色：右侧竖向发光进度（浅色隐藏） */
@@ -405,12 +405,12 @@ function startStudy() {
 
 .btn-primary {
   width: 240px;
-  height: 54px;
-  line-height: 54px;
+  height: 50px;
+  line-height: 50px;
   padding: 0 28px;
   background: var(--btn-bg);
   color: var(--text-on-accent);
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: var(--radius-btn);
   font-size: 16px;
   font-weight: 500;
@@ -561,12 +561,12 @@ function startStudy() {
  * ============================================================ */
 @media (min-width: 520px) {
   .top-bar {
-    right: max(16px, calc((100vw - 500px) / 2 + 4px));
+    right: max(16px, calc((100vw - 540px) / 2 + 4px));
   }
 
   .content {
     width: 100%;
-    max-width: 500px;
+    max-width: 540px;
     gap: 26px;
   }
 
@@ -618,20 +618,20 @@ function startStudy() {
   .preview-card__ring {
     width: 110px;
     height: 110px;
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
   }
 
   .btn-primary {
     width: 260px;
-    height: 56px;
-    line-height: 56px;
+    height: 52px;
+    line-height: 52px;
     font-size: 18px;
   }
 
   .page.index-page.theme-dark .content {
-    gap: 18px;
-    transform: translateY(10px);
+    gap: 14px;
+    transform: translateY(12px);
   }
 
   .theme-dark .hero {

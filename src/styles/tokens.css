@@ -27,7 +27,7 @@
 :root,
 page,
 .theme-light {
-  --bg-page: #EEF5FC;                       /* 淡蓝白水面 */
+  --bg-page: #E6F0FA;                       /* 与浅色底图同色系 */
   --bg-sky: #F5FAFF;                        /* 上方雾光 */
   --water-top: #E2EFFB;                     /* 水面渐变起点 */
   --water-bottom: #D2E5F8;                  /* 水面渐变终点 */
@@ -42,7 +42,7 @@ page,
   --accent-deep: #5C98D6;                   /* 雾蓝加深：按下、强调数字 */
   --accent-cyan: #A6CDF2;                   /* 浅雾蓝：辅助强调、图表次色 */
   --accent-soft: #BBDDF7;                   /* 点缀色（少量） */
-  --btn-bg: linear-gradient(180deg, #9CC7EF 0%, #7FB3E8 100%); /* 雾蓝渐变按钮 */
+  --btn-bg: linear-gradient(180deg, rgba(176, 210, 240, 0.84) 0%, rgba(146, 190, 230, 0.78) 100%); /* 雾蓝半透明胶囊 */
 
   --text-primary: #2C3E50;                  /* 深海蓝灰，清晰不发虚 */
   --text-secondary: #5E7288;
@@ -55,9 +55,9 @@ page,
   --border: rgba(127, 179, 232, 0.22);
 
   --shadow-card: 0 10px 28px rgba(127, 179, 232, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85); /* 柔和偏蓝，不厚重 */
-  --shadow-btn: 0 8px 22px rgba(127, 179, 232, 0.30); /* 雾蓝胶囊按钮柔光阴影 */
+  --shadow-btn: 0 8px 22px rgba(127, 179, 232, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.72); /* 雾蓝胶囊柔和偏蓝阴影 */
   --glow: none;
-  --ring-track: rgba(127, 179, 232, 0.38); /* 参考图柔和雾蓝环 */
+  --ring-track: rgba(150, 194, 233, 0.42); /* 参考图细柔浅蓝环 */
   --water-line: rgba(255, 255, 255, 0.85);  /* 水面波纹高光 */
   --water-line-soft: rgba(127, 179, 232, 0.14);
   --bubble: rgba(255, 255, 255, 0.55);
@@ -74,7 +74,7 @@ page,
 /* ---------- 深色 · 深夜冰湖（参考图3，不纯黑）---------- */
 html[data-theme="dark"],
 .theme-dark {
-  --bg-page: #142131;                       /* 深灰蓝湖面，禁止纯黑 */
+  --bg-page: #0B1624;                       /* 与深色底图同色系，非纯黑 */
   --bg-sky: #1B2C42;
   --water-top: #17283C;
   --water-bottom: #101C2B;

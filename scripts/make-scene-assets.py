@@ -1,13 +1,14 @@
 """从用户上传的参考原图制作干净的双主题场景底图与圆形封面（可复现）。
 
-  IMG_20261225_005956.png -> src/static/isle-icon.jpg（图1 圆形冰山封面，页面圆形裁切）
-  IMG_20261225_003009.png -> src/static/bg-light.jpg（去 UI，保留天空/水波/气泡/星光）
-  IMG_20261225_003016.png -> src/static/bg-dark.jpg（去窗框/UI，保留真实冰山/倒影/星光）
+  IMG_20261225_005956.png  -> src/static/isle-icon.jpg（图1 圆形冰山封面）
+  IMG_20261225_003009.png  -> src/static/bg-light.jpg（浅色参考图去 UI）
+  IMG_20261225_182740.png  -> src/static/bg-dark.jpg（深色参考图去展示窗/UI，保留完整冰山）
 
-浅色：按行左右邻域插值 + 羽化，完整保留天空与水波纹理。
-深色：从参考原图干净外带重建夜空/水面基底，再按亮度差提取真实冰山、星光与
-水波反光图层叠加（UI 区域掩膜排除），彻底消除展示窗方框与周围模糊补丁。
-输出 JPG 控制小程序主包体积 < 2MB。
+原则：
+- 浅色：核心区完全擦除 UI（含阴影/高光边），过渡带羽化；水面用同排真实波纹镜像平铺。
+- 深色：以展示窗内的真实冰山湖面为主场景，左右外带仅做低频色阶衔接并保留高频冰山/星光，
+  彻底消除展示窗竖框、顶栏与面板色差，不做任何大面积模糊补丁。
+输出 JPG 控制小程序主包 < 2MB。
 """
 from pathlib import Path
 import cv2
@@ -19,7 +20,7 @@ SRC = Path('C:/Users/tqx20/Downloads')
 STATIC = BASE / 'src/static'
 
 LIGHT = SRC / 'IMG_20261225_003009.png'
-DARK = SRC / 'IMG_20261225_003016.png'
+DARK = SRC / 'IMG_20261225_182740.png'
 ICON = SRC / 'IMG_20261225_005956.png'
 
 
@@ -35,25 +36,68 @@ def rounded(mask, x0, y0, x1, y1, radius=16, value=255):
         cv2.circle(mask, (cx, cy), radius, value, -1)
 
 
-def horizontal_fill(a, x0, y0, x1, y1, pad=60, feather=28):
-    """按行左右邻域插值 + 羽化（保留横向渐变与水波纹理，无矩形硬边）"""
+def core_alpha(a, x0, y0, x1, y1, feather):
+    """扩展区域坐标与 alpha：核心 [x0,x1]×[y0,y1] 内 alpha=1，向外 feather 衰减到 0"""
     h, w, _ = a.shape
-    x0, x1 = max(0, x0), min(w, x1)
-    y0, y1 = max(0, y0), min(h, y1)
-    orig = a[y0:y1, x0:x1].copy()
+    X0, X1 = max(0, x0 - feather), min(w, x1 + feather)
+    Y0, Y1 = max(0, y0 - feather), min(h, y1 + feather)
+    dx = np.minimum(np.arange(X0, X1) - (x0 - feather), (x1 + feather) - np.arange(X0, X1)).astype(np.float32)
+    dy = np.minimum(np.arange(Y0, Y1) - (y0 - feather), (y1 + feather) - np.arange(Y0, Y1)).astype(np.float32)
+    alpha = np.clip(np.minimum(dx[None, :], dy[:, None]) / feather, 0.0, 1.0)[:, :, None]
+    return X0, Y0, X1, Y1, alpha
+
+
+def horizontal_fill(a, x0, y0, x1, y1, pad=70, feather=18):
+    """按行左右邻域插值 + 羽化（适合平滑天空与缓慢渐变）"""
+    X0, Y0, X1, Y1, alpha = core_alpha(a, x0, y0, x1, y1, feather)
+    h, w, _ = a.shape
+    orig = a[Y0:Y1, X0:X1].copy()
     fill = np.empty_like(orig)
-    t = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
-    for j, y in enumerate(range(y0, y1)):
-        l = a[y, max(0, x0 - pad):x0].mean(axis=0)
-        r = a[y, x1:min(w, x1 + pad)].mean(axis=0)
-        fill[j] = l * (1 - t[0]) + r * t[0]
-    fx = np.minimum(np.arange(x1 - x0), np.arange(x1 - x0)[::-1]).astype(np.float32)
-    fy = np.minimum(np.arange(y1 - y0), np.arange(y1 - y0)[::-1]).astype(np.float32)
-    alpha = np.clip(fx / feather, 0, 1)[None, :, None] * np.clip(fy / feather, 0, 1)[:, None, None]
-    a[y0:y1, x0:x1] = orig * (1 - alpha) + fill * alpha
+    xs = np.linspace(0.0, 1.0, X1 - X0, dtype=np.float32)[None, :, None]
+    for j, y in enumerate(range(Y0, Y1)):
+        l = a[y, max(0, X0 - pad):X0].mean(axis=0)
+        r = a[y, X1:min(w, X1 + pad)].mean(axis=0)
+        fill[j] = l * (1 - xs[0]) + r * xs[0]
+    a[Y0:Y1, X0:X1] = np.clip(orig * (1 - alpha) + fill * alpha, 0, 255).astype(np.uint8)
 
 
-def save_jpg(a, path, quality=94, max_width=1920):
+def vertical_fill(a, x0, y0, x1, y1, pad=26, feather=12):
+    """按列上下邻域插值（适合清除横向条带）"""
+    X0, Y0, X1, Y1, alpha = core_alpha(a, x0, y0, x1, y1, feather)
+    h, w, _ = a.shape
+    orig = a[Y0:Y1, X0:X1].copy()
+    fill = np.empty_like(orig)
+    ys = np.linspace(0.0, 1.0, Y1 - Y0, dtype=np.float32)[:, None, None]
+    for j, x in enumerate(range(X0, X1)):
+        t = a[max(0, Y0 - pad):Y0, x].mean(axis=0)
+        b = a[Y1:min(h, Y1 + pad), x].mean(axis=0)
+        fill[:, j] = t * (1 - ys[:, 0]) + b * ys[:, 0]
+    a[Y0:Y1, X0:X1] = np.clip(orig * (1 - alpha) + fill * alpha, 0, 255).astype(np.uint8)
+
+
+def water_tile_fill(a, x0, y0, x1, y1, src_x0, src_x1, feather=12):
+    """用同排干净水波条带镜像平铺补齐，保持波纹锐利连续（无插值横条）"""
+    X0, Y0, X1, Y1, alpha = core_alpha(a, x0, y0, x1, y1, feather)
+    src = a[Y0:Y1, src_x0:src_x1]
+    tiles, flip = [], False
+    while sum(t.shape[1] for t in tiles) < X1 - X0:
+        tiles.append(src[:, ::-1] if flip else src)
+        flip = not flip
+    fill = np.concatenate(tiles, axis=1)[:, :X1 - X0].astype(np.float32)
+    # 逐行亮度对齐左右真实邻域，保留波纹纹理同时消除矩形色块
+    l = a[Y0:Y1, max(0, X0 - 80):X0].mean(axis=1)
+    r = a[Y0:Y1, X1:min(a.shape[1], X1 + 80)].mean(axis=1)
+    delta = ((l + r) * 0.5 - fill.mean(axis=1))[:, None, :]
+    fill = np.clip(fill + delta, 0, 255)
+    orig = a[Y0:Y1, X0:X1].copy()
+    a[Y0:Y1, X0:X1] = np.clip(orig * (1 - alpha) + fill * alpha, 0, 255).astype(np.uint8)
+
+
+def inpaint_mask(a, mask, radius=4):
+    a[:] = cv2.inpaint(a, mask, radius, cv2.INPAINT_TELEA)
+
+
+def save_jpg(a, path, quality=92, max_width=1920):
     h, w = a.shape[:2]
     if w > max_width:
         scale = max_width / w
@@ -65,87 +109,98 @@ def save_jpg(a, path, quality=94, max_width=1920):
 
 def make_light():
     a = load_bgr(LIGHT)
-    horizontal_fill(a, 880,  30, 1170, 310, pad=70, feather=26)
-    horizontal_fill(a, 610, 255, 1440, 415, pad=70, feather=16)
-    horizontal_fill(a, 760, 395, 1290, 490, pad=60, feather=16)
-    horizontal_fill(a, 510, 470, 1540, 905, pad=70, feather=34)
-    horizontal_fill(a, 740, 880, 1310, 1065, pad=70, feather=36)
-    save_jpg(a, STATIC / 'bg-light.jpg', quality=94)
+    # 顶部圆形封面 + 标题 + 中文副标题（核心区含阴影完全擦除）
+    horizontal_fill(a, 895,  55, 1155, 315, pad=80, feather=18)
+    horizontal_fill(a, 665, 320, 1390, 415, pad=80, feather=16)
+    horizontal_fill(a, 805, 415, 1250, 475, pad=80, feather=14)
+    # 中央玻璃卡（含外发光与投影）：天空段按行插值，水波段用同排真实波纹平铺
+    horizontal_fill(a, 515, 455, 1535, 830, pad=90, feather=16)
+    water_tile_fill(a, 515, 820, 1535, 900, 90, 505, feather=12)
+    # 开始学习胶囊按钮（含外发光与投影）：同排真实水波纹理补齐
+    water_tile_fill(a, 765, 900, 1285, 1068, 90, 505, feather=12)
+    save_jpg(a, STATIC / 'bg-light.jpg')
 
 
 def make_dark():
-    src = load_bgr(DARK).astype(np.float32)
-    h, w = src.shape[:2]
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    src = load_bgr(DARK)
+    h, w, _ = src.shape
+    a = src.copy()
 
-    # 1) 从参考图干净左右外带重建夜空→湖面的平滑基底（逐行取样 + 纵向平滑）
-    left = src[:, 20:340].mean(axis=1)
-    right = src[:, 1708:2028].mean(axis=1)
-    t = np.clip(xx / (w - 1), 0, 1)[:, :, None]
-    surface = left[:, None, :] * (1 - t) + right[:, None, :] * t
-    surface = cv2.GaussianBlur(surface, (0, 0), 26)
-    # 柔和暗夜晕影（替代参考图硬边暗圆，非纯黑）
-    orb = np.exp(-0.5 * (((xx - 1024.0) / 660.0) ** 2 + ((yy + 60.0) / 560.0) ** 2)).astype(np.float32)
-    surface = surface * (1.0 - 0.16 * orb[:, :, None])
+    # 1) 展示窗顶栏细线（y=173..177 / y=223..226）与三色圆点：只修复窄笔画，保留上方真实冰山尖
+    lines = np.zeros((h, w), dtype=np.uint8)
+    cv2.rectangle(lines, (434, 171), (1625, 179), 255, -1)
+    cv2.rectangle(lines, (434, 221), (1625, 229), 255, -1)
+    # 左右细框 / 底边细线
+    cv2.rectangle(lines, (433, 172), (441, 1012), 255, -1)
+    cv2.rectangle(lines, (1618, 172), (1626, 1012), 255, -1)
+    cv2.rectangle(lines, (434, 1002), (1625, 1012), 255, -1)
+    for cx in (470, 500, 530):
+        cv2.circle(lines, (cx, 200), 22, 255, -1)
+    inpaint_mask(a, lines, radius=6)
 
-    # 2) 提取真实冰山、星光与水波反光（仅保留显著亮于基底的像素）
-    lum = src.mean(axis=2)
-    base_lum = surface.mean(axis=2)
-    alpha = np.clip((lum - base_lum - 14.0) / 48.0, 0.0, 1.0)
-    # 水面以下的柔和高光按较低阈值保留，延续真实水波倒影
-    water = np.clip((yy - 690.0) / 120.0, 0.0, 1.0)
-    alpha = np.maximum(alpha, np.clip((lum - base_lum - 8.0) / 42.0, 0.0, 1.0) * water * 0.72)
-    alpha = cv2.GaussianBlur(alpha, (0, 0), 2.2)
+    # 1b) 展示窗顶栏半透明暗条：按行左右同高度夜空插值彻底擦除，随后贴回真实冰山尖
+    peak = src[70:182, 840:1240].copy()
+    horizontal_fill(a, 434, 168, 1625, 234, pad=80, feather=14)
+    # 只看亮于夜空的冰山像素，羽化贴回，保留原图立体冰山尖纹理
+    peak_lum = peak.mean(axis=2).astype(np.float32)
+    bg_lum = a[70:182, 840:1240].mean(axis=2).astype(np.float32)
+    p_alpha = np.clip((peak_lum - bg_lum - 6.0) / 26.0, 0.0, 1.0)
+    p_alpha[:8] *= np.linspace(0, 1, 8)[:, None]
+    p_alpha[-14:] *= np.linspace(1, 0, 14)[:, None]
+    p_alpha[:, :10] *= np.linspace(0, 1, 10)[None, :]
+    p_alpha[:, -10:] *= np.linspace(1, 0, 10)[None, :]
+    a[70:182, 840:1240] = np.clip(
+        a[70:182, 840:1240].astype(np.float32) * (1 - p_alpha[:, :, None]) + peak.astype(np.float32) * p_alpha[:, :, None],
+        0, 255).astype(np.uint8)
 
-    # 3) 精确排除 UI 笔画（窗框、红绿灯、标题、卡片亮边与文字、按钮、竖向进度条）
-    #    保留玻璃卡背后透出的真实冰山亮部，使移动端中心裁切仍能看到完整冰山
-    ui = np.zeros((h, w), dtype=np.uint8)
-    cv2.rectangle(ui, (380, 140), (438, 1040), 255, -1)
-    cv2.rectangle(ui, (1610, 140), (1668, 1040), 255, -1)
-    cv2.rectangle(ui, (380, 140), (1668, 185), 255, -1)
-    cv2.rectangle(ui, (380, 998), (1668, 1040), 255, -1)
-    cv2.rectangle(ui, (385, 215), (1660, 250), 255, -1)
-    for cx in (424, 460, 496):
-        cv2.circle(ui, (cx, 200), 26, 255, -1)
-    rounded(ui, 655, 265, 1395, 390, 14)
-    # 整块玻璃卡（含亮边/文字）排除；随后对冰山亮部做内容修复，还原卡后完整冰山
-    rounded(ui, 762, 462, 1284, 800, 22)
-    # 按钮与竖向进度条
-    rounded(ui, 840, 805, 1210, 970, 52)
-    rounded(ui, 1505, 415, 1570, 970, 20)
-    ui = cv2.dilate(ui, np.ones((7, 7), np.uint8), iterations=1)
-    alpha *= (1.0 - cv2.GaussianBlur(ui.astype(np.float32) / 255.0, (0, 0), 6))
+    # 2) 标题文字（夜空平滑，保留两侧星光）
+    horizontal_fill(a, 715, 295, 1345, 370, pad=70, feather=14)
 
-    feature = (src - surface) * alpha[:, :, None]
-    # 卡后冰山在参考图中本就经磨砂玻璃柔化：按左右真实冰山翼水平插值，
-    # 再按冰山轮廓（山尖→水线）裁形，避免任何矩形/圆角方框残影
-    gap = np.zeros((h, w), dtype=np.uint8)
-    rounded(gap, 752, 452, 1294, 810, 22)
-    clear = cv2.GaussianBlur(gap.astype(np.float32) / 255.0, (0, 0), 8)[:, :, None]
-    # 以参考图真实冰山翼的色温与明暗，沿山尖(1024,410)→两翼水线(650/1450,710)补全卡后冰山
-    left_col = src[620:680, 690:730].mean(axis=(0, 1)) - surface[620:680, 690:730].mean(axis=(0, 1))
-    right_col = src[620:680, 1320:1360].mean(axis=(0, 1)) - surface[620:680, 1320:1360].mean(axis=(0, 1))
-    y_top = 410.0 + (np.abs(xx - 1024.0) / 374.0) * 300.0
-    inside = np.clip((yy - y_top) / 26.0, 0.0, 1.0) * np.clip((712.0 - yy) / 58.0, 0.0, 1.0)
-    # 左亮右暗的冰山切面 + 轻微纵向渐变，呈现磨砂玻璃后柔润的冰山体量
-    facet = np.clip((1284.0 - xx) / 520.0, 0.15, 0.95)
-    vgrad = np.clip((712.0 - yy) / 300.0, 0.45, 1.0)
-    col = left_col[None, None, :] * facet[:, :, None] + right_col[None, None, :] * (1.0 - facet[:, :, None])
-    fill = col * (inside * vgrad)[:, :, None]
-    fill = cv2.GaussianBlur(fill, (0, 0), 16)
-    feature = feature * (1.0 - clear) + fill * clear
+    # 3) 整块玻璃卡（含亮边/文字/磨砂白光/底部辉光）彻底擦除：
+    #    用两侧真实冰山翼的低频色阶按行续接，自然延续冰山体量与水线，绝不留矩形边
+    low = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 30)
+    X0, Y0, X1, Y1, alpha = core_alpha(a, 790, 470, 1280, 775, 44)
+    fill = np.empty_like(low[Y0:Y1, X0:X1])
+    for j, y in enumerate(range(Y0, Y1)):
+        l = low[y, max(0, X0 - 120):X0].mean(axis=0)
+        r = low[y, X1:min(w, X1 + 120)].mean(axis=0)
+        t = np.linspace(0.0, 1.0, X1 - X0, dtype=np.float32)[:, None]
+        fill[j] = l * (1 - t) + r * t
+    base = a.astype(np.float32)
+    base[Y0:Y1, X0:X1] = base[Y0:Y1, X0:X1] * (1 - alpha) + fill * alpha
+    a = np.clip(base, 0, 255).astype(np.uint8)
 
-    out = surface + feature
-    # 柔化原窗框竖线在冰山翼上留下的竖直切口（仅窄带、羽化过渡）
-    for cx in (405, 1643):
-        x0, x1 = cx - 70, cx + 70
-        band = out[520:760, x0:x1].copy()
-        smooth = cv2.GaussianBlur(band, (0, 0), 22)
-        wx = np.exp(-0.5 * ((np.arange(x1 - x0) - 70.0) / 32.0) ** 2).astype(np.float32)[None, :, None]
-        wy = np.exp(-0.5 * ((np.arange(240) - 120.0) / 65.0) ** 2).astype(np.float32)[:, None, None]
-        w = wx * wy
-        out[520:760, x0:x1] = band * (1 - w) + smooth * w
-    save_jpg(np.clip(out, 0, 255).astype(np.uint8), STATIC / 'bg-dark.jpg', quality=94)
+    # 4) 底部按钮与右侧竖向进度条：同排真实水波 / 邻域插值补齐
+    water_tile_fill(a, 880, 820, 1180, 920, 620, 880, feather=12)
+    horizontal_fill(a, 1500, 450, 1555, 910, pad=36, feather=8)
+
+    # 5) 消除展示窗面板与外带的低频色差（竖方框痕迹）：
+    #    内带 x=445..1615 原样保留（真实冰山/水波/星光，锐利不模糊）；
+    #    左右外带仅重算低频色阶，叠加原图高频细节（远处冰山/星光/气泡依旧清晰）。
+    low = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 36)
+    hf = a.astype(np.float32) - low
+    out = a.astype(np.float32).copy()
+    for side in ('left', 'right'):
+        if side == 'left':
+            xs = np.arange(0, 445, dtype=np.float32)
+            inner_lf = low[:, 460:520].mean(axis=1)      # (h,3)
+            outer_lf = low[:, 20:120].mean(axis=1)
+            t = np.clip(xs / 445.0, 0, 1)[None, :, None]
+            t = t * t * (3 - 2 * t)                       # smoothstep
+            band_low = outer_lf[:, None, :] * (1 - t) + inner_lf[:, None, :] * t
+            # 靠近窗框处衰减高频，避免细线残留；远处保留真实冰山/气泡高频
+            hf_fade = np.clip((330.0 - xs) / 130.0, 0, 1)[None, :, None]
+            out[:, :445] = band_low + hf[:, :445] * hf_fade
+        else:
+            xs = np.arange(1615, w, dtype=np.float32)
+            inner_lf = low[:, 1540:1600].mean(axis=1)
+            outer_lf = low[:, w - 120:w - 20].mean(axis=1)
+            t = np.clip((xs - 1615) / (w - 1615), 0, 1)[None, :, None]
+            t = t * t * (3 - 2 * t)
+            band_low = inner_lf[:, None, :] * (1 - t) + outer_lf[:, None, :] * t
+            hf_fade = np.clip((xs - 1730.0) / 130.0, 0, 1)[None, :, None]
+            out[:, 1615:] = band_low + hf[:, 1615:] * hf_fade
+    save_jpg(np.clip(out, 0, 255).astype(np.uint8), STATIC / 'bg-dark.jpg')
 
 
 def make_icon():

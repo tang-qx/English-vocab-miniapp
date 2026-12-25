@@ -6,24 +6,24 @@
     :aria-label="isDark ? '切换到浅色主题' : '切换到深色主题'"
     @click="onToggle"
   >
-    <!-- H5：清晰 SVG 太阳（带光芒）/ 弯月 -->
+    <!-- H5：实心太阳（带 8 道清晰光芒）/ 实心弯月，一眼可辨 -->
     <!-- #ifdef H5 -->
     <svg v-if="!isDark" class="theme-toggle__svg" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.9" />
-      <g stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-        <line x1="12" y1="1.8" x2="12" y2="4.2" />
-        <line x1="12" y1="19.8" x2="12" y2="22.2" />
-        <line x1="1.8" y1="12" x2="4.2" y2="12" />
-        <line x1="19.8" y1="12" x2="22.2" y2="12" />
-        <line x1="4.8" y1="4.8" x2="6.5" y2="6.5" />
-        <line x1="17.5" y1="17.5" x2="19.2" y2="19.2" />
-        <line x1="19.2" y1="4.8" x2="17.5" y2="6.5" />
-        <line x1="6.5" y1="17.5" x2="4.8" y2="19.2" />
+      <circle cx="12" cy="12" r="5" fill="currentColor" />
+      <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <line x1="12" y1="1.6" x2="12" y2="4.2" />
+        <line x1="12" y1="19.8" x2="12" y2="22.4" />
+        <line x1="1.6" y1="12" x2="4.2" y2="12" />
+        <line x1="19.8" y1="12" x2="22.4" y2="12" />
+        <line x1="4.6" y1="4.6" x2="6.4" y2="6.4" />
+        <line x1="17.6" y1="17.6" x2="19.4" y2="19.4" />
+        <line x1="19.4" y1="4.6" x2="17.6" y2="6.4" />
+        <line x1="6.4" y1="17.6" x2="4.6" y2="19.4" />
       </g>
     </svg>
     <svg v-else class="theme-toggle__svg" viewBox="0 0 24 24" aria-hidden="true">
       <path
-        d="M20.4 14.8A8.6 8.6 0 0 1 9.2 3.6a8.6 8.6 0 1 0 11.2 11.2Z"
+        d="M20.8 15.2A9 9 0 0 1 8.8 3.2a9 9 0 1 0 12 12Z"
         fill="currentColor"
       />
     </svg>
@@ -63,17 +63,17 @@ function onToggle() {
 <style>
 .theme-toggle {
   flex: none;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   margin: 0;
-  border: 1px solid var(--glass-border);
+  border: 1px solid rgba(255, 255, 255, 0.92);
   border-radius: 50%;
-  background: var(--bg-card);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-card);
+  color: #183C63;
+  box-shadow: 0 4px 14px rgba(127, 179, 232, 0.20);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -89,15 +89,19 @@ function onToggle() {
   transform: scale(0.96);
 }
 
-.theme-toggle__svg {
-  width: 22px;
-  height: 22px;
+.theme-toggle__svg,
+.theme-toggle__img {
+  width: 24px;
+  height: 24px;
   display: block;
 }
 
-.theme-toggle__img {
-  width: 22px;
-  height: 22px;
-  display: block;
+/* 深色：冰白弯月 + 半透明冰蓝玻璃底 */
+.theme-dark .theme-toggle,
+html[data-theme="dark"] .theme-toggle {
+  border-color: rgba(178, 216, 248, 0.44);
+  background: rgba(166, 205, 242, 0.18);
+  color: #EAF6FF;
+  box-shadow: 0 4px 16px rgba(6, 16, 30, 0.30), 0 0 12px rgba(166, 205, 242, 0.18);
 }
 </style>
