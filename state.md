@@ -157,6 +157,7 @@
 | `main` | `52b2e00` | chore: normalize .gitignore encoding |
 | `main` | `c099669` | docs: update state.md with Wave 9 commit index |
 | `main` | `0452284` | fix: fullscreen fixed scene, remove frame blur, refine glass card and compress assets（Wave 10） |
+| `main` | `67dab3a` | fix: remove vertical frame and blur, brighten glass card/button and clarify theme icons（Wave 11） |
 
 ## 6. Worktree 记录
 
