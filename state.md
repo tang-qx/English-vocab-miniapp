@@ -185,7 +185,7 @@
 | `main` | `21fcf8b` | fix: rebuild seamless dark night sky and balanced light water scene without exposure（Wave 13） |
 | `main` | `6852fd0` | fix: replace wildcard selectors with explicit tag selectors for WXSS compatibility（Wave 14） |
 | `main` | `fe04e8e` | fix: use root-relative static paths and class-only component selectors for mini program（Wave 15） |
-| `main` | `PENDING` | fix: move theme toggle to top-left on mp-weixin to avoid menu capsule（Wave 16） |
+| `main` | `b676aa4` | fix: move theme toggle to top-left on mp-weixin to avoid menu capsule（Wave 16） |
 
 ## 6. Worktree 记录
 
