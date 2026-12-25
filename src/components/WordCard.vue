@@ -29,6 +29,7 @@
           </view>
           <view class="word-card__example" v-if="word.example">
             <text class="word-card__example-text">{{ word.example }}</text>
+            <text class="word-card__example-zh" v-if="word.exampleZh">{{ word.exampleZh }}</text>
           </view>
           <view class="word-card__meta" v-if="extraInfo">
             <text class="word-card__meta-text">{{ extraInfo }}</text>
@@ -150,7 +151,7 @@ const levelLabel = computed(() => {
 .word-card__body--back {
   justify-content: flex-start;
   padding-top: 18px;
-  gap: 14px;
+  gap: 11px;
 }
 
 .word-card__word {
@@ -203,7 +204,10 @@ const levelLabel = computed(() => {
   width: 100%;
   background: var(--bg-tint-soft);
   border-radius: var(--radius-btn);
-  padding: 14px 16px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .word-card__example-text {
@@ -211,6 +215,13 @@ const levelLabel = computed(() => {
   font-weight: 400;
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+.word-card__example-zh {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-hint);
+  line-height: 1.5;
 }
 
 .word-card__meta {

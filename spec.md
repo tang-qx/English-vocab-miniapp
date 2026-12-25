@@ -56,6 +56,7 @@ scripts/validate-vocab.mjs           # M2 词库校验
   "phonetic": "/əˈbændən/",
   "meaning": "v. 放弃；抛弃",
   "example": "He abandoned the plan at last.",
+  "exampleZh": "他最终放弃了这项计划。",
   "level": "cet4"
 }
 ```
@@ -67,11 +68,13 @@ scripts/validate-vocab.mjs           # M2 词库校验
 | `phonetic` | string | 含 `/` 的国际音标，非空 |
 | `meaning` | string | 中文释义含词性，非空 |
 | `example` | string | 英文例句，非空 |
+| `exampleZh` | string | 英文例句的中文翻译，非空且含汉字 |
 | `level` | string | 枚举 `"cet4" \| "gaokao" \| "core"` |
 
-校验规则（`scripts/validate-vocab.mjs`）：总数 ≥ 300；`id`/`word` 唯一；6 字段齐全且非空；`level` 在枚举内；音标以 `/` 开头结尾。
+校验规则（`scripts/validate-vocab.mjs`）：总数 ≥ 300；`id`/`word` 唯一；7 字段齐全且非空；`exampleZh` 含汉字；`level` 在枚举内；音标以 `/` 开头结尾。
 
 > 注（Wave 7）：当前 331 条词库 `level` 已全部统一为 `"cet4"`（英语四级 CET-4），「我的」页与学习页只显示 CET-4，不再混合高考/核心高频分类；枚举定义与校验脚本保持不变以兼容后续扩展，SRS 逻辑不依赖 `level`。
+> 注（Wave 12）：331 条词条全部补齐 `exampleZh` 例句中文翻译，首页示例卡、学习页 3D 翻卡在英文例句下方以更小更浅的次要文字展示；SRS/存储/统计逻辑与单测未改。
 
 ### 4.2 WordProgress（词进度）
 

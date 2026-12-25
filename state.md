@@ -110,6 +110,11 @@
   - 视觉精修：`.scene` 固定全屏 `height: 100dvh; background-size: cover; background-position: center`，`html/body/page` 背景同色系（浅 `#E6F0FA` / 深 `#0B1624`）、边距清零；浅色玻璃卡 `linear-gradient(135deg, rgba(255,255,255,0.72), rgba(238,247,255,0.46))` + `blur(18px) saturate(140%)` + 白/冰蓝高光边 + 多层偏蓝柔阴影，`#14243B` 深蓝加粗 `balance` + 细柔浅蓝环形进度；雾蓝半透明胶囊按钮（50/52px）；深色冰蓝发光玻璃卡与竖向柔光进度、冰白蓝胶囊按钮；移动端内容 `calc(100vw - 40px)`、桌面端上限 540px 居中。
   - `ThemeToggle.vue` 与小程序 PNG 同步换为实心太阳（8 道粗光芒，深蓝 `#183C63`）/ 实心冰白弯月，44px 圆形玻璃底、高对比一眼可辨，localStorage 保持、首次默认浅色。
   - 验证：331 条纯 CET-4 词库、SRS、本地存储、记录统计与单测零改动且全通过（331 全 `cet4`、`test-engine` 6/6、`test-storage` 8/8）；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；`dist/build/mp-weixin` 733KB（<2MB）；CDP 精确视口（390×844 / 1080×608）核验浅色移动/桌面、深色移动/桌面、我的页 5 张预览，手机端无竖方框与周围模糊；`git status` / `git ls-files` 及全历史检查确认已检查无密钥/私有配置入库、无「词光/高考词汇」UI 残留。
+- **Wave 12（已完成，2026-12-25 补齐 331 条例句中文翻译，视觉布局不变）**：
+  - `src/data/vocab.json` 331 条 CET-4 词条逐条新增 `exampleZh`（例句准确中文翻译），原 `id/word/phonetic/meaning/example/level` 字段逐条比对零改动；`scripts/validate-vocab.mjs` 将 `exampleZh` 纳入必填并校验含汉字（7 字段齐全、331 全通过）。
+  - `src/pages/index/index.vue`：首页示例卡英文例句下方新增 11px 更浅次要文字「你必须保持平衡。」（与固定示例 `You must keep a balance.` 对应）；`src/components/WordCard.vue`：学习页 3D 翻卡背面英文例句下方以 11px `--text-hint` 显示 `word.exampleZh`，同时微调背面间距避免拥挤，布局与参考图一致。
+  - 同步更新 `agent.md`、`spec.md`（Word 契约 7 字段与校验规则）、`ui-spec.md`（翻卡例句译文说明）。
+  - 验证：`validate-vocab` 331 全 `cet4` 且 `exampleZh` 331/331 有效、`test-engine` 6/6、`test-storage` 8/8 全通过；`npm run build:h5` 与 `uni build -p mp-weixin` 均成功；`dist/build/mp-weixin` 745KB（<2MB）；CDP 核验浅色/深色首页与浅色/深色翻卡预览，中文译文清晰不挤；已检查无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -117,7 +122,7 @@
 |---|---|
 | 双入口（小程序体验版 + 公开 H5） | ✅ H5 已上线；小程序产物已构建，待上传体验版 |
 | 真实学习记录（时间/内容/结果/耗时 + 按天回看） | ✅ `records` 页 + `repository` + 明细字段 |
-| 独立 JSON 词库 300+（音标/释义/例句） | ✅ 331 条，校验通过 |
+| 独立 JSON 词库 300+（音标/释义/例句/例句中文翻译） | ✅ 331 条 CET-4，7 字段校验通过 |
 | 学习闭环（新词→复习→结算） | ✅ index/study/result 三页串联 |
 | 间隔重复 1/2/4/7/15 + 答错次日重现 | ✅ `srs.js` + 6 组单测 |
 | 本地持久化独立可靠 + 云同步可选降级 | ✅ `adapter/repository/cloudSync` + 8 组单测 |

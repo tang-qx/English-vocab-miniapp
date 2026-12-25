@@ -45,6 +45,7 @@
             </view>
             <text class="preview-card__meaning">{{ previewWord.meaning }}</text>
             <text class="preview-card__example" v-if="previewWord.example">{{ previewWord.example }}</text>
+            <text class="preview-card__example-zh" v-if="previewWord.exampleZh">{{ previewWord.exampleZh }}</text>
           </view>
           <view class="preview-card__ring" :style="{ backgroundImage: ringGradient }"></view>
           <view class="preview-card__bar">
@@ -134,7 +135,8 @@ const previewWord = computed(() => {
     word: entry?.word || 'balance',
     phonetic: entry?.phonetic || '/ˈbæləns/',
     meaning: 'n. 平衡；余额',
-    example: 'You must keep a balance.'
+    example: 'You must keep a balance.',
+    exampleZh: '你必须保持平衡。'
   }
 })
 
@@ -379,6 +381,13 @@ function startStudy() {
   line-height: 1.5;
 }
 
+.preview-card__example-zh {
+  font-size: 11px;
+  font-weight: 400;
+  color: #7C91A6;
+  line-height: 1.4;
+}
+
 /* 浅色：右侧细柔浅蓝环形进度（透明内孔，细而不笨重） */
 .preview-card__ring {
   flex: none;
@@ -523,6 +532,11 @@ function startStudy() {
   color: rgba(205, 225, 244, 0.86);
 }
 
+.theme-dark .preview-card__example-zh {
+  font-size: 11px;
+  color: rgba(196, 220, 242, 0.62);
+}
+
 .theme-dark .preview-card__ring {
   display: none;
 }
@@ -613,6 +627,10 @@ function startStudy() {
 
   .preview-card__example {
     font-size: 15px;
+  }
+
+  .preview-card__example-zh {
+    font-size: 12px;
   }
 
   .preview-card__ring {

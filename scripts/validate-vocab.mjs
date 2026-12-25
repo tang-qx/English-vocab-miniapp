@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const vocabPath = resolve(root, 'src/data/vocab.json')
-const REQUIRED = ['id', 'word', 'phonetic', 'meaning', 'example', 'level']
+const REQUIRED = ['id', 'word', 'phonetic', 'meaning', 'example', 'exampleZh', 'level']
 const LEVELS = new Set(['cet4', 'gaokao', 'core'])
 
 let vocab
@@ -68,6 +68,10 @@ if (!Array.isArray(vocab)) {
 
     if (typeof item.example === 'string' && !item.example.includes(' ')) {
       errors.push(`${tag}: 例句不是完整英文句子 ${item.example}`)
+    }
+
+    if (typeof item.exampleZh === 'string' && !/[\u4e00-\u9fa5]/.test(item.exampleZh)) {
+      errors.push(`${tag}: 例句中文翻译缺少汉字 ${item.exampleZh}`)
     }
 
     if (typeof item.level === 'string') {
