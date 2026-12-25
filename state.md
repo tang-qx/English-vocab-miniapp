@@ -201,7 +201,7 @@
 | `main` | `b676aa4` | fix: move theme toggle to top-left on mp-weixin to avoid menu capsule（Wave 16） |
 | `main` | `55b2856` | feat: add word pronunciation button and InnerAudio playback（Wave 17） |
 | `main` | `5ea0016` | docs: add H5 public URL to README（Wave 18） |
-| `main` | `PENDING` | fix: persist records via real storage driver on H5 and mp-weixin（Wave 19） |
+| `main` | `cc8beaf` | fix: persist records via real storage driver on H5 and mp-weixin（Wave 19） |
 
 ## 6. Worktree 记录
 
