@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-26 18:41 (GMT+8)　当前分支：`main`
+更新时间：2026-12-26 19:11 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -162,6 +162,12 @@
   - `README.md` 新增「云同步（可选）」小节与目录说明：写清环境 ID 配置步骤、云函数占位 `cloudfunctions/syncData` 接入方式、空/占位 ID 自动降级与 H5 不受影响的说明，以及只填公开环境 ID、禁止提交 AppSecret 的安全约定。
   - `scripts/test-storage.mjs` 更新并新增 H5 用例：覆盖空/占位 ID 自动关闭、真实 ID 才可开启、云调用异常静默返回且本地记录完好、H5 固定关闭；`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 17/17 通过；`node scripts/validate-vocab.mjs` 331 全 `cet4` 通过；`npm.cmd run build:mp-weixin`（707KB < 2MB）与 `npm.cmd run build:h5` 均成功。
   - 安全与入库检查：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`、`cloudfunctions/*/node_modules/`；`git ls-files` 与全仓扫描无密钥/私有配置/AppSecret/token（命中项仅为禁止入库说明文字与 `tokens.css`）；3 张参考原图仅 `docs/ui-references/ref1~3.png`，`src/static` 与小程序产物无 `ref*.png`；核心文件齐全。已检查无密钥/私有配置入库。
+- **Wave 22（已完成，2026-12-26 修复深色中央冰山入水水平切线与浅色水面水平接缝，仅改背景底图与生成脚本）**：
+  - `scripts/make-scene-assets.py::make_dark()`：天空下边界羽化改为随区域变化（冰峰脊线 14px、远湖地平线 30px），消除横贯全幅的硬水线；新增「冰山入水融合」阶段——入水线 ±2.5px 轻微起伏、冰脚 ±7px 波纹形变、±50px 竖向柔化、外侧同高度薄雾轻覆、压缩镜像冰体 + 横向水波位移 + 深度衰减的柔和倒影，以及水面横向窄带/宽带平滑消除旧窗拼接竖缝。中央区域最大相邻行梯度由 17.45 降至 9.59（现为自然水波），冰山不再像被水平切开贴在湖面。
+  - `make_light()`：水面基色与双相位镜像水波按 110px 平滑过渡（替代 `Y_HORIZON` 处硬切），叠加纵向轻柔化打散规则菱形条纹；中央最大相邻行梯度由 2.79 降至 1.19，未见明显水平接缝。
+  - `src/static/bg-dark.jpg` 1920×964 / 170KB，`src/static/bg-light.jpg` 1920×1020 / 169KB；未动 `src/static/isle-icon.jpg`、`tabbar/`、`theme/` 图标、UI 布局、331 CET-4 词库、SRS、存储与业务逻辑；深灰蓝夜湖、星光、非纯黑与原构图比例保持，参考原图 UI 未贴回。
+  - 验证：无头浏览器按 390×844 实测深色/浅色首页预览，冰山入水与倒影自然；`node scripts/validate-vocab.mjs` 331 全 `cet4`、`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 17/17 通过；`npm.cmd run build:mp-weixin`（735KB < 2MB）与 `npm.cmd run build:h5` 均成功。
+  - 安全与入库检查：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`.env.*`、`*.key`、`.DS_Store`、`.preview/`、`cloudfunctions/*/node_modules/`；`git ls-files` 与全仓扫描无 AppSecret/密钥/私有配置；3 张参考原图仅 `docs/ui-references/ref1~3.png`，`src/static` 与 `dist/build/mp-weixin/static` 只有 `bg-dark.jpg / bg-light.jpg / isle-icon.jpg / tabbar / theme`，无 `ref*.png`；核心文件齐全。已检查无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -220,6 +226,8 @@
 | `main` | `cc8beaf` | fix: persist records via real storage driver on H5 and mp-weixin（Wave 19） |
 | `main` | `edfd8ce` | docs: add research index, UI notes, checklist, Q&A and test notes with 10 screenshots（Wave 20） |
 | `main` | `10bfd98` | feat: add optional cloud sync config with empty env auto-disable and document setup（Wave 21） |
+| `main` | `c112a1f` | fix: blend iceberg waterline and reflections in dark/light scene assets（Wave 22） |
+| `main` | `a157d34` | chore: ignore all .env.* variants in .gitignore |
 
 ## 6. Worktree 记录
 
