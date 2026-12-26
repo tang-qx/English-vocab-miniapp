@@ -289,15 +289,21 @@ def make_light():
     # ---------- 3. 遮罩区填充：目标基色 + 同源水波残差镜像延展 ----------
     fill = np.repeat(tgt[:, None, :], w, axis=1).astype(np.float32)
     segs = [(60, 286), (428, 520), (1540, 1756), (1904, 1992)]   # 避开气泡的干净水波条带
-    clip_lim = 64.0
-    for y in range(Y_HORIZON, h):
-        tile = build_mirror_row(resid, y, 0, w, segs, cross=56)
-        tile = np.clip(tile, -clip_lim, clip_lim)
+    segs2 = [(120, 360), (500, 620), (1620, 1880)]               # 第二组相位，打散镜像周期
+    clip_lim = 58.0
+    for y in range(Y_HORIZON - 60, h):
+        tile1 = build_mirror_row(resid, y, 0, w, segs, cross=56)
+        tile2 = build_mirror_row(resid, y, 0, w, segs2, cross=72)
+        tile = np.clip(tile1 * 0.65 + tile2 * 0.35, -clip_lim, clip_lim)
         tile = tile - tile.mean(axis=0, keepdims=True)
         fill[y] = tgt[y][None, :] + tile * gvec[y][None, :]
+    # 水面纵向轻柔化，消除规则条纹与水平亮带
+    fill[Y_HORIZON - 60:] = gblur(fill[Y_HORIZON - 60:], 1.4, 2.6)
     out = graded * (1 - mask[..., None]) + fill * mask[..., None]
-    # 整条水面统一用同源水波重建，避免局部块状补丁；天空段仍保留原图纹理
-    out[Y_HORIZON:] = fill[Y_HORIZON:]
+    # 水面按 110px 平滑过渡，不再在 Y_HORIZON 处硬切；UI 遮罩区始终用重建结果
+    yy_w = np.arange(h, dtype=np.float32)[:, None, None]
+    w_water = np.maximum(mask[..., None], smoothstep((yy_w - (Y_HORIZON - 55)) / 110.0))
+    out = out * (1 - w_water) + fill * w_water
 
     # ---------- 4. 远山冰山层次（低对比、柔和，左右远山 + 湖心小远山） ----------
     add_soft_iceberg(out, cx=300, y_base=766, width=430, height=96, seed=11, strength=0.86, flip=1)
@@ -692,14 +698,76 @@ def make_dark():
     kk = np.exp(-0.5 * (np.arange(-48, 49) / 15.0) ** 2).astype(np.float32); kk /= kk.sum()
     yb = np.convolve(np.pad(yb, 48, mode='edge'), kk, mode='valid')
     Yg = np.arange(h, dtype=np.float32)[:, None]
-    vfe = 8.0
-    m_sky = smoothstep((yb[None, :] - Yg + vfe) / (2.0 * vfe))
     xs_all = np.arange(w, dtype=np.float32)
+    # 冰峰脊线保持清晰羽化，远湖地平线做更宽的薄雾过渡，消除横贯全幅的硬水线
+    ice_vfe_mask = smoothstep((xs_all - 520.0) / 80.0) * smoothstep((1460.0 - xs_all) / 80.0)
+    vfe_x = 14.0 * ice_vfe_mask + 30.0 * (1.0 - ice_vfe_mask)
+    m_sky = smoothstep((yb[None, :] - Yg + vfe_x[None, :]) / (2.0 * vfe_x[None, :]))
     mx = smoothstep((xs_all - 8.0) / 34.0) * smoothstep((w - 8.0 - xs_all) / 34.0)
     m_sky = m_sky * mx[None, :]
     a = a * (1 - m_sky[..., None]) + sky_bgr * m_sky[..., None]
 
-    # ---------- 6. 收尾 ----------
+    # ---------- 6. 冰山入水羽化 + 自然倒影 + 水面水平连续（消除中央水平切线） ----------
+    pre = a.copy()  # 融合前快照，供倒影取样
+    ice_span = smoothstep((xs_all - 490.0) / 90.0) * smoothstep((1500.0 - xs_all) / 90.0)
+    # 入水线在 Y_BASE 附近做极轻微起伏，避免笔直水平切边
+    yw = Y_BASE + ice_span * (2.2 * np.sin((xs_all - 560.0) * 0.017) +
+                              1.2 * np.sin((xs_all - 560.0) * 0.041 + 0.6))
+    Yf = np.arange(h, dtype=np.float32)[:, None]
+    dy = Yf - yw[None, :]
+    # 冰脚轻微起伏形变：让冰体与湖面的交界不再是笔直尺线
+    disp = ice_span * (4.5 * np.sin(xs_all * 0.023) + 2.8 * np.sin(xs_all * 0.052 + 0.9))
+    warp_w = (np.exp(-0.5 * ((Yf - (Y_BASE - 12.0)) / 34.0) ** 2) * ice_span[None, :])[..., None]
+    ys_w = np.clip(Yf + disp[None, :] * warp_w[..., 0], 0, h - 1.001)
+    y0w = np.floor(ys_w).astype(int); y1w = np.minimum(y0w + 1, h - 1)
+    fw = (ys_w - y0w)[..., None]
+    xi_all = np.arange(w, dtype=np.int32)[None, :]
+    warped = pre[y0w, xi_all] * (1 - fw) + pre[y1w, xi_all] * fw
+    a = a * (1 - warp_w) + warped * warp_w
+    # 入水带竖向柔化：冰体底部与湖面色阶在 ±50px 内自然过渡
+    soft = gblur(a, 3.0, 13.0)
+    band = np.exp(-0.5 * (dy / 26.0) ** 2) * ice_span[None, :]
+    a = a * (1 - 0.80 * band[..., None]) + soft * (0.80 * band[..., None])
+    # 入水薄雾：取冰山外侧同高度雾色，轻覆水线附近，让冰脚融进湖面
+    fog_col = 0.5 * pre[690:710, 430:500].mean(axis=(0, 1)) + 0.5 * pre[690:710, 1500:1570].mean(axis=(0, 1))
+    fog_w = np.exp(-0.5 * ((dy - 4.0) / 22.0) ** 2) * ice_span[None, :] * 0.22
+    a = a * (1 - fog_w[..., None]) + fog_col[None, None, :] * fog_w[..., None]
+
+    # 自然倒影：压缩镜像冰体 + 横向水波位移 + 随深度衰减，与原有湖面波纹融合
+    y0_r, y1_r = int(Y_BASE) + 2, min(h, int(Y_BASE) + 230)
+    x0_r, x1_r = 470, 1500
+    yy_r = np.arange(y0_r, y1_r, dtype=np.float32)[:, None]
+    xx_r = np.arange(x0_r, x1_r, dtype=np.float32)[None, :]
+    depth = yy_r - Y_BASE
+    wave_dx = (1.6 + depth * 0.028) * np.sin(depth * 0.19 + xx_r * 0.011) + \
+              1.1 * np.sin(depth * 0.34 - xx_r * 0.019)
+    src_y = np.clip(Y_BASE - depth * 0.82, 0, h - 1.001)
+    src_x = np.clip(xx_r + wave_dx, 0, w - 1.001)
+    yi = np.floor(src_y).astype(int); xi = np.floor(src_x).astype(int)
+    fy = (src_y - yi)[..., None]; fx = (src_x - xi)[..., None]
+    xi1 = np.minimum(xi + 1, w - 1); yi1 = np.minimum(yi + 1, h - 1)
+    top = pre[yi, xi] * (1 - fx) + pre[yi, xi1] * fx
+    bot = pre[yi1, xi] * (1 - fx) + pre[yi1, xi1] * fx
+    refl = gblur(top * (1 - fy) + bot * fy, 1.8, 3.2)
+    streak = 0.55 + 0.45 * (0.5 + 0.5 * np.sin(depth * 0.43 + xx_r * 0.016)) ** 2
+    ra = (0.46 * np.exp(-depth / 88.0) * streak * ice_span[None, x0_r:x1_r])[..., None]
+    a[y0_r:y1_r, x0_r:x1_r] = a[y0_r:y1_r, x0_r:x1_r] * (1 - ra) + refl * ra
+
+    # 水面横向连续：柔化旧拼接列附近残留的高频竖缝，逐行保持与两侧真实湖水一致
+    water_soft = gblur(a, 6.0, 2.2)
+    wm = (smoothstep((Yf - 690.0) / 40.0) * 0.50)[..., None]
+    a = a * (1 - wm) + water_soft * wm
+    water_broad = gblur(a, 18.0, 1.2)
+    wm_b = (smoothstep((Yf - 690.0) / 40.0) * 0.28)[..., None]
+    a = a * (1 - wm_b) + water_broad * wm_b
+    for seam_x in (716, 1404):
+        xs_s = np.arange(seam_x - 26, seam_x + 27)
+        ws = (np.exp(-0.5 * ((xs_s - seam_x) / 10.0) ** 2) *
+              smoothstep((Yf - 692.0) / 36.0) * 0.55)[..., None]
+        sm = gblur(a[:, seam_x - 26:seam_x + 27], 8.0, 1.0)
+        a[:, seam_x - 26:seam_x + 27] = a[:, seam_x - 26:seam_x + 27] * (1 - ws) + sm * ws
+
+    # ---------- 7. 收尾 ----------
     a = np.clip(a, 8, 255)
     save_jpg(a, STATIC / 'bg-dark.jpg', prefer_q=92)
     Image.fromarray(cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).resize(
