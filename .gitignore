@@ -6,6 +6,7 @@ unpackage/
 project.private.config.json
 .env
 .env.local
+.env.*
 *.key
 cloudfunctions/*/node_modules/
 .DS_Store
