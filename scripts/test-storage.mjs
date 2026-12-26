@@ -7,6 +7,10 @@ import { createRepository } from '../src/storage/repository.js'
 import {
   isEnabled, setEnabled, push, pull, createCloudSync
 } from '../src/storage/cloudSync.js'
+import {
+  CLOUD_ENV_ID, isCloudConfigured, isPlaceholderCloudEnvId,
+  isH5Runtime, isCloudSyncAvailable, getCloudConfig
+} from '../src/config/cloud.js'
 import { localToday, addDays } from '../src/engine/srs.js'
 
 function createMemoryDriver() {
@@ -234,23 +238,41 @@ test('settings / meta / clearAll', () => {
   assert.deepEqual(repo.getMeta(), {})
 })
 
-test('cloudSync：默认关闭、push/pull skipped 且绝不抛错', async () => {
+test('cloudSync：空/占位环境 ID 自动关闭，push/pull skipped 且绝不抛错，本地数据不受影响', async () => {
+  assert.equal(CLOUD_ENV_ID, '')
+  assert.equal(isCloudConfigured(), false)
+  assert.equal(isCloudConfigured(''), false)
+  for (const id of ['your-env-id', 'TODO', 'placeholder', '  ', 'change-me', 'xxx', 'dummy-env']) {
+    assert.equal(isCloudConfigured(id), false)
+    assert.equal(isPlaceholderCloudEnvId(id) || !String(id).trim(), true)
+  }
+  assert.equal(isCloudConfigured('env-8g2abcde1f9'), true)
+  assert.equal(isCloudSyncAvailable(), false)
+  assert.equal(getCloudConfig().available, false)
+  assert.equal(getCloudConfig().envId, '')
+
+  const driver = createMemoryDriver()
+  const repo = createRepository(createAdapter(driver))
+  assert.equal(repo.appendRecord(makeRecord(localToday(), 'w0001', 'correct', 'new', 1000)), true)
+
   setEnabled(false)
   assert.equal(isEnabled(), false)
+  assert.equal(setEnabled(true), false)
   assert.deepEqual(await push(), { ok: true, skipped: 'disabled' })
   assert.deepEqual(await pull(), { ok: true, skipped: 'disabled' })
+  assert.equal(repo.getAllRecords().length, 1)
 
-  assert.equal(setEnabled(true), true)
-  assert.equal(isEnabled(), true)
-  const p = await push()
-  const q = await pull()
+  // 填入真实环境 ID 后，开关与预留 hook 才可用
+  const configured = createCloudSync(repo, null, { envId: 'env-8g2abcde1f9' })
+  assert.equal(configured.setEnabled(true), true)
+  assert.equal(configured.isEnabled(), true)
+  const p = await configured.push()
+  const q = await configured.pull()
   assert.equal(p.ok, true)
   assert.equal(p.skipped, 'stub')
   assert.equal(q.ok, true)
   assert.equal(q.skipped, 'stub')
-
-  setEnabled(false)
-  assert.equal(isEnabled(), false)
+  assert.equal(repo.getAllRecords().length, 1)
 
   const faulty = createCloudSync({
     getSettings() { throw new Error('storage down') },
@@ -261,12 +283,39 @@ test('cloudSync：默认关闭、push/pull skipped 且绝不抛错', async () =>
   assert.deepEqual(await faulty.push(), { ok: true, skipped: 'disabled' })
   assert.deepEqual(await faulty.pull(), { ok: true, skipped: 'disabled' })
 
+  // 云调用异常时静默返回，本地记录仍然完好
   const throwingHook = createCloudSync(
-    { getSettings: () => ({ cloudSyncEnabled: true }), setSettings() {} },
-    () => { throw new Error('sync boom') }
+    repo,
+    () => { throw new Error('sync boom') },
+    { envId: 'env-8g2abcde1f9' }
   )
   assert.deepEqual(await throwingHook.push(), { ok: false, skipped: 'error' })
   assert.deepEqual(await throwingHook.pull(), { ok: false, skipped: 'error' })
+  assert.equal(repo.getAllRecords().length, 1)
+})
+
+test('cloudSync：H5 端固定关闭云同步，localStorage 学习数据不受影响', async () => {
+  const savedWin = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  const savedDoc = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} })
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: {} })
+  try {
+    assert.equal(isH5Runtime(), true)
+    assert.equal(isCloudSyncAvailable('env-8g2abcde1f9'), false)
+    assert.equal(getCloudConfig().platform, 'h5')
+    assert.equal(getCloudConfig().available, false)
+    const repo = createRepository(createAdapter(createMemoryDriver()))
+    const h5Sync = createCloudSync(repo, null, { envId: 'env-8g2abcde1f9' })
+    assert.equal(h5Sync.setEnabled(true), false)
+    assert.equal(h5Sync.isEnabled(), false)
+    assert.deepEqual(await h5Sync.push(), { ok: true, skipped: 'disabled' })
+    assert.deepEqual(await h5Sync.pull(), { ok: true, skipped: 'disabled' })
+  } finally {
+    if (savedWin) Object.defineProperty(globalThis, 'window', savedWin)
+    else delete globalThis.window
+    if (savedDoc) Object.defineProperty(globalThis, 'document', savedDoc)
+    else delete globalThis.document
+  }
 })
 
 test('持久化：重新创建仓储实例仍能读到既有记录（不清空、不自初始化空库）', () => {

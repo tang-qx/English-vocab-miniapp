@@ -1,9 +1,12 @@
 // 可选云同步：默认关闭 + 预留接口，首版不打通，任何异常静默降级（spec.md §4.7）
 import defaultRepository from './repository.js'
+import { isCloudSyncAvailable } from '../config/cloud.js'
 
-export function createCloudSync(repository = defaultRepository, callCloud = null) {
+export function createCloudSync(repository = defaultRepository, callCloud = null, options = {}) {
   function isEnabled() {
     try {
+      // 云环境 ID 为空/占位（或 H5 端）时自动关闭，不报错、不发起云请求
+      if (!isCloudSyncAvailable(options.envId)) return false
       const settings = repository.getSettings()
       return Boolean(settings && settings.cloudSyncEnabled === true)
     } catch {
@@ -13,6 +16,7 @@ export function createCloudSync(repository = defaultRepository, callCloud = null
 
   function setEnabled(enabled) {
     try {
+      if (!isCloudSyncAvailable(options.envId)) return false
       repository.setSettings({ cloudSyncEnabled: Boolean(enabled) })
       return isEnabled()
     } catch {

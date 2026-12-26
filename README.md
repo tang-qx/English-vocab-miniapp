@@ -32,3 +32,24 @@
 - `src/static/tabbar/`：4 项 × 浅/深双主题 × 2 态共 16 个 tabBar 图标，由 `scripts/gen-tabbar-icons.mjs` 生成。
 - `src/data/vocab.json`：331 条 CET-4/通用高频核心词库，含 word/phonetic/meaning/example/level。
 - `src/engine/`、`src/storage/`：SRS 1/2/4/7/15 间隔重复与本地持久化；单测见 `scripts/test-*.mjs`。
+- `src/config/cloud.js`：可选云同步环境 ID 配置（默认空字符串，不填 AppSecret）。
+
+## 云同步（可选）
+
+本地存储始终是唯一可靠数据源；云同步为可选开关 + 预留接口，首版不打通，任何异常静默降级本地，不阻塞学习闭环。
+
+**如何配置（仅在需要跨设备同步时操作）：**
+
+1. 在微信开发者工具中开通云开发并创建环境，取得公开的环境 ID（形如 `env-xxxxxxxx`）。
+2. 在 `src/config/cloud.js` 中把 `CLOUD_ENV_ID` 从空字符串 `''` 改为该真实环境 ID —— 只需填环境 ID，**不要写 AppSecret / API Key / token**。
+3. 如需对接同步逻辑，将占位云函数 `cloudfunctions/syncData/` 上传部署（`project.config.json` 已配置 `cloudfunctionRoot: "cloudfunctions/"`），并在 `src/storage/cloudSync.js` 的 `push` / `pull` 预留 hook 中接入 `uni.cloud.callFunction`；首版仍返回 `{ ok: true, skipped: 'stub' }`。
+4. 重新执行 `npm run build:mp-weixin`，导入 `dist/build/mp-weixin`；「我的 → 云同步」开关仅在已配置真实环境 ID 时生效。
+
+**空 ID / 占位 ID 自动降级：**
+
+- `CLOUD_ENV_ID` 默认为空 `''`；为空或占位值（如 `your-env-id`、`TODO`、`placeholder`、`change-me`、`xxx`）时 `isCloudSyncAvailable()` 返回 `false`，云同步自动关闭。
+- 此时 `cloudSync.isEnabled()` / `setEnabled(true)` 均返回 `false`，`push()` / `pull()` 返回 `{ ok: true, skipped: 'disabled' }`：不报错、不发起云请求、不弹窗，学习、记录、统计与主题全部照常只读写本机。
+- H5 端不接入微信云开发，无论环境 ID 是否填写，`isCloudSyncAvailable()` 恒为 `false`，继续走 `localStorage`，H5 功能完全不受影响。
+- 云端调用异常或不可用时静默返回 `{ ok: false, skipped: 'error' }`，本地学习数据保持不变，仍可正常完成学习闭环（单测见 `scripts/test-storage.mjs`）。
+
+**安全约定：** 只把公开环境 ID 写入 `src/config/cloud.js`；AppSecret、`.env`、`.env.local`、`*.key`、`project.private.config.json` 与 `cloudfunctions/*/node_modules/` 一律不入库，`.gitignore` 已覆盖。
