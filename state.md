@@ -2,7 +2,7 @@
 
 > 每次行动前必读；每完成一步立即回写本文件并给出 commit 信息。总控 Agent 维护 `main`，模块分支在 `D:\english-vocab-wt\<branch>` 独立 worktree 并行开发。
 
-更新时间：2026-12-26 01:52 (GMT+8)　当前分支：`main`
+更新时间：2026-12-26 18:41 (GMT+8)　当前分支：`main`
 
 ## 1. 基线
 
@@ -156,6 +156,12 @@
   - 新增 `docs/screenshots/` 10 张实测截图（`01-home-light-mobile` ~ `10-home-dark-desktop`），由 `dist/build/h5` 无头浏览器按 390×844 / 1080×608 视口走真实闭环（开始学习→翻卡→答完 10 词→结算→记录→统计→我的→桌面浅/深色）截取，作为清单第 2 项证据。
   - 复核根目录 `agent.md / spec.md / ui-spec.md / state.md / README.md` 内容完整；未改动界面、业务逻辑、331 CET-4 词库、SRS、存储与真机布局。
   - 安全与入库检查：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`；`git ls-files` 无敏感文件；全仓无 AppSecret/API Key/token/私钥/私有配置；3 张参考原图仅 `docs/ui-references/ref1~3.png`，`src/static` 与 `dist/build/mp-weixin/static` 仅含 `bg-dark.jpg / bg-light.jpg / isle-icon.jpg / tabbar / theme`，无 `ref*.png`；核心文件（`.git`、`src/`、`src/data/vocab.json`、`docs/`、`agent.md`、`spec.md`、`ui-spec.md`、`state.md`、`scripts/validate-vocab.mjs`、`cloudfunctions/syncData`）齐全。已检查无密钥/私有配置入库。
+- **Wave 21（已完成，2026-12-26 云同步可选配置与文档补齐，界面/331 CET-4 词库/SRS/本地存储零改动）**：
+  - 新增 `src/config/cloud.js`：`CLOUD_ENV_ID = ''`（保持为空，未填真实云环境 ID），提供 `normalizeCloudEnvId` / `isPlaceholderCloudEnvId` / `isCloudConfigured` / `isH5Runtime` / `isCloudSyncAvailable` / `getCloudConfig`；空 ID 或占位值（`your-env-id`、`TODO`、`placeholder`、`change-me`、`xxx` 等）一律判定未配置；H5 运行时固定关闭云同步；不含 AppSecret、API Key 或任何私有配置。
+  - `src/storage/cloudSync.js` 仅在开关判定 `isEnabled()` / `setEnabled()` 入口读取 `isCloudSyncAvailable()`（本地存储 adapter/repository、键名与读写逻辑完全未动）；空/占位 ID 下 `isEnabled()` 恒 `false`、`setEnabled(true)` 返回 `false`、`push/pull` 返回 `{ ok:true, skipped:'disabled' }`，不报错、不发起云请求，失败静默降级本地；H5 端固定关闭，继续走 `localStorage`，不受影响。
+  - `README.md` 新增「云同步（可选）」小节与目录说明：写清环境 ID 配置步骤、云函数占位 `cloudfunctions/syncData` 接入方式、空/占位 ID 自动降级与 H5 不受影响的说明，以及只填公开环境 ID、禁止提交 AppSecret 的安全约定。
+  - `scripts/test-storage.mjs` 更新并新增 H5 用例：覆盖空/占位 ID 自动关闭、真实 ID 才可开启、云调用异常静默返回且本地记录完好、H5 固定关闭；`node --test scripts/test-engine.mjs scripts/test-storage.mjs` 17/17 通过；`node scripts/validate-vocab.mjs` 331 全 `cet4` 通过；`npm.cmd run build:mp-weixin`（707KB < 2MB）与 `npm.cmd run build:h5` 均成功。
+  - 安全与入库检查：`.gitignore` 覆盖 `node_modules/`、`dist/`、`unpackage/`、`project.private.config.json`、`.env`、`.env.local`、`*.key`、`.DS_Store`、`.preview/`、`cloudfunctions/*/node_modules/`；`git ls-files` 与全仓扫描无密钥/私有配置/AppSecret/token（命中项仅为禁止入库说明文字与 `tokens.css`）；3 张参考原图仅 `docs/ui-references/ref1~3.png`，`src/static` 与小程序产物无 `ref*.png`；核心文件齐全。已检查无密钥/私有配置入库。
 
 ## 9. 全量验收核对
 
@@ -213,6 +219,7 @@
 | `main` | `5ea0016` | docs: add H5 public URL to README（Wave 18） |
 | `main` | `cc8beaf` | fix: persist records via real storage driver on H5 and mp-weixin（Wave 19） |
 | `main` | `edfd8ce` | docs: add research index, UI notes, checklist, Q&A and test notes with 10 screenshots（Wave 20） |
+| `main` | `10bfd98` | feat: add optional cloud sync config with empty env auto-disable and document setup（Wave 21） |
 
 ## 6. Worktree 记录
 
@@ -227,7 +234,7 @@
 ## 7. 下一步
 
 - 小程序体验版：用微信开发者工具导入 `dist/build/mp-weixin`（appid `wx4cbfcac5315dc680`）上传体验版并添加体验成员；如需 H5 内容更新，改完代码后 `npm run build:h5` 再重新「发布为应用」（会覆盖同一链接）。
-- 云同步云函数 `cloudfunctions/syncData` 已占位，后续可按需打通。
+- 云同步可选配置位于 `src/config/cloud.js`（环境 ID 默认空，空/占位自动关闭），云函数 `cloudfunctions/syncData` 已占位，后续填入真实环境 ID 后可按需打通。
 
 ## 8. 风险与备注
 
